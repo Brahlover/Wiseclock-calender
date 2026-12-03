@@ -1,0 +1,3114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<title>WiseCalendar — Samsung Base + Samsung Notes Pen Bar</title>
+<style>
+  :root {
+    /* Samsung Calendar One UI Dark AMOLED Base Palette */
+    --bg-primary: #000000;
+    --bg-surface: #0c0c0e;
+    --bg-card: #121215;
+    --bg-elevated: #1c1c21;
+    --divider-line: rgba(255, 255, 255, 0.14);
+    --text-primary: #ffffff;
+    --text-secondary: #9ca3af;
+    --text-muted: #6b7280;
+
+    /* Signature Olive-Gold Accent from Screenshot (+ button & Friday header) */
+    --accent: #bdbb5b;
+    --accent-contrast: #000000;
+    --friday-color: #b5b454;
+    --saturday-color: #d96b62;
+
+    /* WiseClock Hand & Dial Variables */
+    --clock-face-bg: #0a0a0c;
+    --clock-number: #e5e7eb;
+    --hand-hour: #ffffff;
+    --hand-minute: #bdbb5b;
+    --hand-second: #38bdf8;
+
+    /* Custom Wallpapers */
+    --bg-image: none;
+    --clock-image: none;
+
+    /* Small Paper Note */
+    --paper-bg: #fef9c3;
+    --paper-line: rgba(161, 128, 48, 0.24);
+    --paper-text: #1c1917;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    background-color: var(--bg-primary);
+    background-image: var(--bg-image);
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "HarmonyOS Sans", "SamsungOne", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overflow-x: hidden;
+    user-select: none;
+  }
+
+  input, textarea, select {
+    user-select: text;
+    font-family: inherit;
+  }
+
+  .app-shell {
+    max-width: 1080px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 14px 88px;
+    gap: 12px;
+  }
+
+  /* === SAMSUNG TOP BAR === */
+  .samsung-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 4px 2px;
+  }
+
+  .icon-btn {
+    width: 40px;
+    height: 40px;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .icon-btn:active {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .icon-btn.pen-on {
+    background: var(--accent);
+    color: #000;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .today-square-btn {
+    height: 30px;
+    min-width: 30px;
+    padding: 0 7px;
+    border-radius: 7px;
+    border: 1.8px solid var(--text-primary);
+    background: transparent;
+    color: var(--text-primary);
+    font-size: 13.5px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+
+  /* Centered Samsung Month Title */
+  .samsung-month-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    margin: -4px 0 4px;
+  }
+
+  .month-nav-arrow {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 16px;
+    padding: 6px 10px;
+    cursor: pointer;
+    border-radius: 8px;
+  }
+
+  .samsung-month-title {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    text-align: center;
+  }
+
+  .samsung-year-sub {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    letter-spacing: 0.08em;
+    display: block;
+    margin-top: 1px;
+  }
+
+  /* === UPPER HOROLOGICAL & HANDWRITTEN PAPER STUDIO DECK === */
+  .upper-deck {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 14px;
+    background: var(--bg-card);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 22px;
+    padding: 14px;
+  }
+
+  @media (max-width: 760px) {
+    .upper-deck {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .upper-deck.collapsed {
+    display: none;
+  }
+
+  /* Analog WiseClock Column */
+  .clock-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    border-right: 1px solid rgba(255, 255, 255, 0.07);
+    padding-right: 12px;
+  }
+
+  @media (max-width: 760px) {
+    .clock-column {
+      border-right: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      padding-right: 0;
+      padding-bottom: 12px;
+    }
+  }
+
+  .clock-top-strip {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+
+  .dial-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+
+  .ampm-switch {
+    display: inline-flex;
+    background: #050507;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 2px;
+  }
+
+  .ampm-pill {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .ampm-pill.active {
+    background: var(--accent);
+    color: var(--accent-contrast);
+  }
+
+  .dial-svg-box {
+    width: 215px;
+    height: 215px;
+    position: relative;
+  }
+
+  #wise-clock-svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .digital-readout {
+    text-align: center;
+    margin-top: 4px;
+  }
+
+  .digital-readout .time-str {
+    font-size: 19px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.03em;
+  }
+
+  .digital-readout .plan-str {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+  }
+
+  .focus-bar {
+    width: 100%;
+    margin-top: 8px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: #070709;
+    border: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .focus-time {
+    font-size: 13.5px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+  }
+
+  .tiny-btn {
+    border: 1px solid rgba(255,255,255,0.14);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .tiny-btn.active-pill {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+  }
+
+  /* Selected Day Studio (Right of Clock) */
+  .day-studio-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .studio-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .studio-date-h {
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  /* Stickers Row */
+  .stickers-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    background: #070709;
+    padding: 5px 8px;
+    border-radius: 11px;
+    border: 1px solid rgba(255,255,255,0.07);
+  }
+
+  .sticker-chip {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: rgba(255,255,255,0.04);
+    font-size: 15px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+
+  .sticker-chip.active {
+    background: rgba(189, 187, 91, 0.22);
+    border-color: var(--accent);
+    transform: scale(1.08);
+  }
+
+  /* === HANDWRITTEN SMALL PAPER NOTE CARD === */
+  .paper-pad {
+    background-color: var(--paper-bg);
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 23px,
+      var(--paper-line) 24px
+    );
+    color: var(--paper-text);
+    border-radius: 14px;
+    padding: 8px 10px 10px 12px;
+    border-left: 4px solid var(--accent);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: relative;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+  }
+
+  .paper-pad-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .paper-pad-title {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #57410d;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .paper-head-controls {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .paper-mode-pill {
+    border: 1px solid rgba(0,0,0,0.2);
+    background: rgba(255,255,255,0.65);
+    color: #1c1917;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .paper-mode-pill.active {
+    background: #1c1917;
+    color: #fef9c3;
+    border-color: #1c1917;
+  }
+
+  .paper-dots {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .paper-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(0,0,0,0.3);
+    cursor: pointer;
+  }
+
+  /* Writing Surface Container (Canvas + Optional Typed Text Layer) */
+  .paper-writing-stage {
+    position: relative;
+    width: 100%;
+    height: 158px;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .paper-writing-stage.expanded-stage {
+    height: 54vh;
+    min-height: 320px;
+  }
+
+  #day-paper-note {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: transparent;
+    color: var(--paper-text);
+    font-size: 14px;
+    line-height: 24px;
+    padding: 2px 4px;
+    resize: none;
+    outline: none;
+    font-weight: 500;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  #day-paper-note.text-active {
+    pointer-events: auto;
+    z-index: 4;
+    background: rgba(255,255,255,0.14);
+  }
+
+  #day-paper-note::placeholder {
+    color: rgba(28, 25, 23, 0.38);
+  }
+
+  .paper-canvas-stack {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  .paper-canvas-stack canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* === REPLICA OF SAMSUNG NOTES ONE UI FLOATING DRAWING BAR === */
+  .samsung-pen-dock-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 10;
+    margin-top: 2px;
+  }
+
+  /* Popovers above the Samsung Drawing Bar (Thickness Slider / Eraser Options / Lasso Actions) */
+  .sam-tool-popover {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    background: #232329;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 18px;
+    padding: 8px 14px;
+    margin-bottom: 8px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    font-size: 12px;
+    font-weight: 700;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .sam-tool-popover.open {
+    display: flex;
+  }
+
+  .size-preset-dot {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.06);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+
+  .size-preset-dot.active {
+    border-color: var(--accent);
+    background: rgba(189, 187, 91, 0.25);
+  }
+
+  .size-preset-dot span {
+    background: #ffffff;
+    border-radius: 50%;
+    display: block;
+  }
+
+  /* Main Samsung Notes Floating Capsule Toolbar */
+  .samsung-notes-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #1f1f24;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    padding: 5px 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .samsung-notes-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Samsung Pen Nib Buttons (Tips rise upward when active just like One UI!) */
+  .sam-nib-btn {
+    width: 34px;
+    height: 40px;
+    border: none;
+    background: transparent;
+    border-radius: 12px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 2px;
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s ease;
+  }
+
+  .sam-nib-btn svg {
+    width: 24px;
+    height: 34px;
+    transform: translateY(4px);
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.45));
+  }
+
+  .sam-nib-btn.active {
+    background: rgba(255, 255, 255, 0.11);
+  }
+
+  .sam-nib-btn.active svg {
+    transform: translateY(-3px) scale(1.07);
+  }
+
+  .sam-bar-divider {
+    width: 1px;
+    height: 22px;
+    background: rgba(255, 255, 255, 0.16);
+    margin: 0 4px;
+    flex-shrink: 0;
+  }
+
+  /* Samsung Ink Color Dots */
+  .sam-color-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    cursor: pointer;
+    flex-shrink: 0;
+    position: relative;
+    transition: transform 0.14s ease, border-color 0.14s ease;
+  }
+
+  .sam-color-dot.active {
+    transform: scale(1.18);
+    border-color: #ffffff;
+    box-shadow: 0 0 0 2px #1f1f24, 0 0 0 3.5px var(--accent);
+  }
+
+  .sam-rainbow-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.4);
+    background: conic-gradient(#ef4444, #eab308, #22c55e, #3b82f6, #a855f7, #ef4444);
+    cursor: pointer;
+    flex-shrink: 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .sam-rainbow-dot input[type="color"] {
+    opacity: 0;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
+
+  /* Samsung Stroke Weight & Undo/Redo Action Buttons */
+  .sam-action-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.06);
+    color: #f3f4f6;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    font-size: 13px;
+  }
+
+  .sam-action-btn:active {
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  .sam-action-btn.toggled-on {
+    background: var(--accent);
+    color: #000000;
+  }
+
+  .sam-action-btn:disabled {
+    opacity: 0.32;
+    cursor: default;
+  }
+
+  /* Day Blocks Compact List */
+  .day-events-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-height: 96px;
+    overflow-y: auto;
+  }
+
+  .day-evt-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 10px;
+    background: #09090b;
+    border-radius: 9px;
+    border-left: 3.5px solid #38bdf8;
+    font-size: 12px;
+  }
+
+  /* === SAMSUNG CALENDAR GRID-FREE BASE DESIGN === */
+  .samsung-calendar-wrap {
+    position: relative;
+    width: 100%;
+    flex: 1;
+  }
+
+  .samsung-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    padding: 6px 0 8px;
+    border-bottom: 1px solid var(--divider-line);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .samsung-weekdays div { color: var(--text-secondary); }
+  .samsung-weekdays div.fri { color: var(--friday-color); }
+  .samsung-weekdays div.sat { color: var(--saturday-color); }
+
+  .samsung-month-body {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .samsung-week-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    min-height: 106px;
+    border-bottom: 1px solid var(--divider-line);
+  }
+
+  .samsung-week-row:last-child { border-bottom: none; }
+
+  .samsung-day-col {
+    padding: 5px 3px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    position: relative;
+    border-radius: 10px;
+    border: 1.5px solid transparent;
+    transition: border-color 0.12s ease;
+  }
+
+  .samsung-day-col.selected {
+    border: 1.5px solid rgba(255, 255, 255, 0.42);
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .samsung-day-num-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    width: 100%;
+    min-height: 26px;
+  }
+
+  .samsung-day-num {
+    min-width: 28px;
+    height: 24px;
+    padding: 0 5px;
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .samsung-day-col.fri .samsung-day-num { color: var(--friday-color); }
+  .samsung-day-col.sat .samsung-day-num { color: var(--saturday-color); }
+  .samsung-day-col.other-month .samsung-day-num { opacity: 0.34; }
+
+  .samsung-day-col.today .samsung-day-num {
+    background: #ffffff;
+    color: #000000 !important;
+    font-weight: 800;
+  }
+
+  .cell-sticker-strip {
+    font-size: 11px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-height: 12px;
+  }
+
+  .note-indicator {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #fde047;
+    display: inline-block;
+  }
+
+  .ink-indicator {
+    font-size: 9px;
+    line-height: 1;
+  }
+
+  .samsung-events-stack {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 0 1px;
+  }
+
+  .sam-pill-solid {
+    width: 100%;
+    border-radius: 4px;
+    padding: 2.5px 4px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.18;
+    color: #ffffff;
+    word-break: break-word;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .sam-pill-bar {
+    width: 100%;
+    padding: 1.5px 3px 1.5px 5px;
+    border-left: 3px solid #38bdf8;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.18;
+    color: var(--text-primary);
+    word-break: break-word;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .sam-countdown-tag {
+    font-size: 9.5px;
+    font-weight: 800;
+    color: var(--accent);
+    align-self: flex-start;
+    padding-left: 2px;
+  }
+
+  /* M-Pencil Drawing Canvas Layer over Month View */
+  #calendar-ink-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    touch-action: auto;
+    z-index: 15;
+  }
+
+  #calendar-ink-canvas.active-ink {
+    pointer-events: auto;
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  .ink-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    border-radius: 14px;
+    background: #1a1a1f;
+    border: 1px solid var(--accent);
+  }
+
+  .ink-bar.open { display: flex; }
+
+  .ink-swatch {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.25);
+    cursor: pointer;
+  }
+
+  .ink-swatch.active { border-color: #fff; transform: scale(1.18); }
+
+  /* === SAMSUNG BOTTOM QUICK-ADD BAR & OLIVE-GOLD '+' FAB === */
+  .samsung-bottom-dock {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    background: linear-gradient(to top, rgba(0,0,0,0.98) 72%, rgba(0,0,0,0));
+    padding: 12px 16px 16px;
+  }
+
+  .samsung-bottom-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .quick-add-pill {
+    flex: 1;
+    height: 50px;
+    border-radius: 999px;
+    background: #0d0d0f;
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
+    display: flex;
+    align-items: center;
+    padding: 0 18px;
+  }
+
+  .quick-add-pill:focus-within { border-color: var(--accent); }
+
+  #quick-event-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text-primary);
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  #quick-event-input::placeholder { color: rgba(255, 255, 255, 0.72); }
+
+  .samsung-fab-plus {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: none;
+    background: var(--accent);
+    color: #000000;
+    font-size: 28px;
+    font-weight: 400;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+    flex-shrink: 0;
+  }
+
+  /* === SLIDE-OUT HAMBURGER DRAWER === */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    z-index: 45;
+    display: none;
+  }
+
+  .drawer-backdrop.open { display: block; }
+
+  .nav-drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 280px;
+    background: #121215;
+    border-right: 1px solid rgba(255,255,255,0.1);
+    z-index: 50;
+    padding: 22px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transform: translateX(-100%);
+    transition: transform 0.22s ease;
+  }
+
+  .nav-drawer.open { transform: translateX(0); }
+
+  .drawer-item {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 13px;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    font-size: 14.5px;
+    font-weight: 700;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+  }
+
+  .drawer-item.active {
+    background: rgba(189, 187, 91, 0.18);
+    color: var(--accent);
+  }
+
+  .search-bar-strip {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    background: #141418;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 14px;
+    padding: 8px 12px;
+  }
+
+  .search-bar-strip.open { display: flex; }
+
+  .panel-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 20px;
+    padding: 16px;
+  }
+
+  .timeline-slot {
+    display: grid;
+    grid-template-columns: 58px 1fr;
+    min-height: 50px;
+    border-bottom: 1px solid var(--divider-line);
+  }
+
+  .field-input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 11px;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: #09090b;
+    color: var(--text-primary);
+    font-size: 14px;
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.82);
+    display: none;
+    place-items: center;
+    z-index: 60;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open { display: grid; }
+
+  .modal-box {
+    width: 100%;
+    max-width: 440px;
+    background: #141418;
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 22px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Expanded Full-Sheet Handwritten Paper Modal */
+  .expanded-paper-modal {
+    width: 100%;
+    max-width: 860px;
+    background: #16161a;
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 24px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 84px;
+    left: 50%;
+    transform: translateX(-50%) translateY(30px);
+    opacity: 0;
+    background: #1c1c21;
+    color: #fff;
+    border: 1px solid var(--accent);
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    pointer-events: none;
+    transition: all 0.22s ease;
+    z-index: 80;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- Slide-Out Drawer (Samsung ≡ Menu) -->
+<div class="drawer-backdrop" id="drawer-backdrop"></div>
+<aside class="nav-drawer" id="nav-drawer">
+  <div style="padding: 4px 10px 12px; border-bottom: 1px solid var(--divider-line);">
+    <div style="font-size:18px; font-weight:800; color:var(--accent);">WiseCalendar</div>
+    <div style="font-size:11.5px; color:var(--text-secondary);" id="drawer-vault-info">Local Tablet Storage</div>
+  </div>
+  <button class="drawer-item active" data-nav="month">📅 Month View (Base)</button>
+  <button class="drawer-item" data-nav="week">🗓️ Week View</button>
+  <button class="drawer-item" data-nav="day">🕒 Day Hourly View</button>
+  <button class="drawer-item" data-nav="agenda">📋 Agenda List</button>
+  <div style="height:1px; background:var(--divider-line); margin:4px 0;"></div>
+  <button class="drawer-item" data-nav="themes">🕰️ WiseClock &amp; Themes</button>
+  <button class="drawer-item" data-nav="storage">💾 Tablet Storage &amp; Backup</button>
+</aside>
+
+<div class="app-shell">
+  <!-- Samsung Top Bar -->
+  <header class="samsung-topbar">
+    <button class="icon-btn" id="open-drawer-btn" aria-label="Menu">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
+      </svg>
+    </button>
+
+    <div class="topbar-right">
+      <button class="icon-btn" id="toggle-clock-deck-btn" title="Show/Hide WiseClock & Paper Note Deck">🕰️</button>
+      <button class="icon-btn" id="toggle-ink-btn" title="Write Directly on Calendar Grid">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+        </svg>
+      </button>
+      <button class="icon-btn" id="toggle-search-btn" title="Search Events & Notes">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/>
+        </svg>
+      </button>
+      <button class="today-square-btn" id="today-square-btn" title="Jump to Today">3</button>
+    </div>
+  </header>
+
+  <!-- Live Search Bar -->
+  <div class="search-bar-strip" id="search-bar-strip">
+    <span>🔍</span>
+    <input type="text" id="search-query-input" class="field-input" style="border:none; background:transparent; padding:4px;" placeholder="Search events, paper notes, or courses...">
+    <button class="tiny-btn" id="close-search-btn">✕</button>
+  </div>
+  <div id="search-results-box" class="panel-card hidden"></div>
+
+  <!-- Centered Samsung Month Title -->
+  <div class="samsung-month-header" id="month-header-bar">
+    <button class="month-nav-arrow" id="prev-month-btn">‹</button>
+    <div class="samsung-month-title" id="samsung-month-label">
+      DEC
+      <span class="samsung-year-sub" id="samsung-year-sub">2026</span>
+    </div>
+    <button class="month-nav-arrow" id="next-month-btn">›</button>
+  </div>
+
+  <!-- Upper Deck: WiseClock + Handwritten Small Paper Note with Samsung Drawing Bar -->
+  <section class="upper-deck" id="upper-deck">
+    <!-- Left: Horological WiseClock -->
+    <div class="clock-column">
+      <div class="clock-top-strip">
+        <span class="dial-label">WiseClock</span>
+        <div class="ampm-switch">
+          <button class="ampm-pill active" id="dial-am-btn">AM</button>
+          <button class="ampm-pill" id="dial-pm-btn">PM</button>
+        </div>
+      </div>
+
+      <div class="dial-svg-box">
+        <svg id="wise-clock-svg" viewBox="0 0 240 240">
+          <defs>
+            <pattern id="customClockPattern" patternUnits="userSpaceOnUse" width="212" height="212" x="14" y="14">
+              <image id="clock-bg-image-el" x="0" y="0" width="212" height="212" preserveAspectRatio="xMidYMid slice" style="display:none;"/>
+            </pattern>
+          </defs>
+          <circle cx="120" cy="120" r="115" fill="#08080a" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+          <circle cx="120" cy="120" r="105" id="clock-face-circle" fill="var(--clock-face-bg)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+          <circle cx="120" cy="120" r="109.5" fill="none" stroke="rgba(189,187,91,0.14)" stroke-width="3"/>
+          <circle id="focus-ring-progress" cx="120" cy="120" r="109.5" fill="none" stroke="var(--accent)" stroke-width="3"
+                  stroke-dasharray="688" stroke-dashoffset="688" stroke-linecap="round"
+                  transform="rotate(-90 120 120)"/>
+          <g id="clock-segments-layer"></g>
+          <circle cx="120" cy="120" r="72" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1" stroke-dasharray="2 4"/>
+          <g id="clock-ticks-layer"></g>
+          <g id="clock-numbers-layer" style="fill: var(--clock-number); font-size: 13.5px; font-weight: 800;"></g>
+          <line id="hand-hour" x1="120" y1="128" x2="120" y2="66" stroke="var(--hand-hour)" stroke-width="5.5" stroke-linecap="round"/>
+          <line id="hand-minute" x1="120" y1="132" x2="120" y2="42" stroke="var(--hand-minute)" stroke-width="3.8" stroke-linecap="round"/>
+          <line id="hand-second" x1="120" y1="138" x2="120" y2="30" stroke="var(--hand-second)" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="120" cy="120" r="5.5" fill="var(--accent)" stroke="#000" stroke-width="2"/>
+        </svg>
+      </div>
+
+      <div class="digital-readout">
+        <div class="time-str" id="live-digital-time">12:56:00</div>
+        <div class="plan-str" id="day-planned-summary">No time blocks on selected day</div>
+      </div>
+
+      <div class="focus-bar">
+        <span class="focus-time" id="focus-timer-display">25:00</span>
+        <div style="display:flex; gap:4px;">
+          <button class="tiny-btn" id="focus-preset-btn">25m</button>
+          <button class="tiny-btn" id="focus-start-btn">Start</button>
+          <button class="tiny-btn" id="focus-reset-btn">↺</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Stickers + Handwritten Small Paper Note + Samsung Notes Drawing Toolbar -->
+    <div class="day-studio-col">
+      <div class="studio-title-row">
+        <div class="studio-date-h" id="selected-date-heading">Thu, Dec 3</div>
+        <span id="study-badge-pill" style="font-size:11px; font-weight:700; color:var(--accent);"></span>
+      </div>
+
+      <!-- Day Stickers -->
+      <div class="stickers-row" id="stickers-row"></div>
+
+      <!-- Handwritten Small Paper Note -->
+      <div class="paper-pad" id="paper-pad">
+        <div class="paper-pad-head">
+          <span class="paper-pad-title">✒️ Handwritten Paper Note</span>
+          <div class="paper-head-controls">
+            <button class="paper-mode-pill active" id="paper-mode-pen-btn" title="Write with Digital Pen / Stylus">✒️ Pen</button>
+            <button class="paper-mode-pill" id="paper-mode-type-btn" title="Type Text">Aa Type</button>
+            <button class="paper-mode-pill" id="expand-paper-btn" title="Expand Full Paper Sheet">⤢ Expand</button>
+            <div class="paper-dots">
+              <button class="paper-dot" data-paper="#fef9c3" style="background:#fef9c3;" title="Cream Yellow"></button>
+              <button class="paper-dot" data-paper="#dcfce7" style="background:#dcfce7;" title="Mint Green"></button>
+              <button class="paper-dot" data-paper="#e0f2fe" style="background:#e0f2fe;" title="Sky Blue"></button>
+              <button class="paper-dot" data-paper="#ffffff" style="background:#ffffff;" title="Crisp White"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Paper Canvas & Textarea Stage -->
+        <div class="paper-writing-stage" id="paper-writing-stage">
+          <textarea id="day-paper-note" placeholder="Switch to Aa to type, or write directly here with your digital pen..."></textarea>
+          <div class="paper-canvas-stack" id="paper-canvas-stack">
+            <canvas id="paper-ink-base"></canvas>
+            <canvas id="paper-ink-active"></canvas>
+          </div>
+        </div>
+
+        <!-- REPLICA OF SAMSUNG NOTES ONE UI FLOATING DRAWING BAR -->
+        <div class="samsung-pen-dock-wrap" id="samsung-pen-dock-wrap">
+          <!-- Context Popovers (Thickness / Eraser Mode / Lasso Selection) -->
+          <div class="sam-tool-popover" id="sam-size-popover">
+            <span style="color:#9ca3af;">Thickness</span>
+            <button class="size-preset-dot" data-size="1.5"><span style="width:4px;height:4px;"></span></button>
+            <button class="size-preset-dot active" data-size="3"><span style="width:7px;height:7px;"></span></button>
+            <button class="size-preset-dot" data-size="5.5"><span style="width:11px;height:11px;"></span></button>
+            <button class="size-preset-dot" data-size="9"><span style="width:15px;height:15px;"></span></button>
+            <button class="size-preset-dot" data-size="15"><span style="width:19px;height:19px;"></span></button>
+            <input type="range" id="sam-size-slider" min="1" max="24" step="0.5" value="3" style="width:80px; accent-color:var(--accent);">
+          </div>
+
+          <div class="sam-tool-popover" id="sam-eraser-popover">
+            <button class="tiny-btn active-pill" id="eraser-stroke-btn">Stroke Eraser</button>
+            <button class="tiny-btn" id="eraser-area-btn">Area Eraser</button>
+            <label style="display:flex; align-items:center; gap:5px; cursor:pointer;">
+              <input type="checkbox" id="eraser-highlighter-only"> Highlighter only
+            </label>
+            <button class="tiny-btn" id="paper-clear-all-btn" style="color:#fda4af;">Erase all</button>
+          </div>
+
+          <div class="sam-tool-popover" id="sam-lasso-popover">
+            <span id="lasso-status-text" style="color:var(--accent);">Draw a loop around handwriting to select</span>
+            <button class="tiny-btn hidden" id="lasso-recolor-btn">Apply Current Color</button>
+            <button class="tiny-btn hidden" id="lasso-delete-btn" style="color:#fda4af;">Delete Selection</button>
+          </div>
+
+          <!-- Samsung Notes Pill Bar -->
+          <div class="samsung-notes-bar" id="samsung-notes-bar">
+            <!-- 1. Fountain Pen (Pressure Sensitive) -->
+            <button class="sam-nib-btn active" data-tool="fountain" title="Fountain Pen (Pressure-Sensitive)">
+              <svg viewBox="0 0 24 36" fill="none">
+                <path d="M12 2L6 15L8 24H16L18 15L12 2Z" fill="#d1d5db" stroke="#4b5563" stroke-width="1.2"/>
+                <line x1="12" y1="2" x2="12" y2="14" stroke="#1f2937" stroke-width="1.2"/>
+                <circle cx="12" cy="15" r="1.4" fill="#1f2937"/>
+                <rect x="7" y="24" width="10" height="12" rx="2" fill="#374151"/>
+                <rect x="7" y="25" width="10" height="2.5" class="nib-ink-band" fill="#1c1917"/>
+              </svg>
+            </button>
+
+            <!-- 2. Calligraphy Brush Pen -->
+            <button class="sam-nib-btn" data-tool="calligraphy" title="Calligraphy Pen">
+              <svg viewBox="0 0 24 36" fill="none">
+                <path d="M9 5L15 2L17 16H7L9 5Z" fill="#e5e7eb" stroke="#4b5563" stroke-width="1.2"/>
+                <path d="M9 5L15 2" stroke="#111827" stroke-width="2.2"/>
+                <rect x="6.5" y="16" width="11" height="20" rx="2" fill="#4b5563"/>
+                <rect x="6.5" y="18" width="11" height="3" class="nib-ink-band" fill="#1c1917"/>
+              </svg>
+            </button>
+
+            <!-- 3. Ballpoint Pen (Fine Consistent) -->
+            <button class="sam-nib-btn" data-tool="ballpoint" title="Ballpoint Pen">
+              <svg viewBox="0 0 24 36" fill="none">
+                <path d="M12 3L8 15H16L12 3Z" fill="#9ca3af"/>
+                <circle cx="12" cy="3" r="1.3" class="nib-ink-fill" fill="#1c1917"/>
+                <rect x="7.5" y="15" width="9" height="21" rx="2" fill="#1f2937" stroke="#6b7280" stroke-width="1"/>
+                <rect x="7.5" y="17" width="9" height="3" class="nib-ink-band" fill="#1c1917"/>
+              </svg>
+            </button>
+
+            <!-- 4. Graphite Pencil -->
+            <button class="sam-nib-btn" data-tool="pencil" title="Pencil (Graphite Texture)">
+              <svg viewBox="0 0 24 36" fill="none">
+                <polygon points="12,2 7,13 17,13" fill="#f3d299"/>
+                <polygon points="12,2 10.2,6.2 13.8,6.2" class="nib-ink-fill" fill="#1c1917"/>
+                <rect x="7" y="13" width="10" height="23" fill="#d97706"/>
+                <line x1="10.3" y1="13" x2="10.3" y2="36" stroke="#b45309" stroke-width="1"/>
+                <line x1="13.7" y1="13" x2="13.7" y2="36" stroke="#b45309" stroke-width="1"/>
+              </svg>
+            </button>
+
+            <!-- 5. Highlighter (Translucent Chisel) -->
+            <button class="sam-nib-btn" data-tool="highlighter" title="Highlighter (Tap again for Straight Line)">
+              <svg viewBox="0 0 24 36" fill="none">
+                <polygon points="8,7 16,3 16,14 8,14" class="nib-ink-fill" fill="#facc15"/>
+                <rect x="6" y="14" width="12" height="22" rx="2" fill="#e5e7eb"/>
+                <rect x="6" y="17" width="12" height="4" class="nib-ink-band" fill="#facc15"/>
+              </svg>
+            </button>
+
+            <!-- 6. Eraser (Stroke & Area) -->
+            <button class="sam-nib-btn" data-tool="eraser" title="Eraser (Tap again for Stroke / Area Options)">
+              <svg viewBox="0 0 24 36" fill="none">
+                <rect x="6" y="5" width="12" height="12" rx="2.5" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.2"/>
+                <rect x="5.5" y="14" width="13" height="22" rx="2" fill="#3b82f6"/>
+              </svg>
+            </button>
+
+            <!-- 7. Lasso Selection Tool -->
+            <button class="sam-nib-btn" data-tool="lasso" title="Lasso Selection (Circle & Move Handwriting)">
+              <svg viewBox="0 0 24 36" fill="none">
+                <ellipse cx="12" cy="15" rx="7.5" ry="6.5" stroke="#e5e7eb" stroke-width="1.8" stroke-dasharray="2.5 2"/>
+                <path d="M14 21C14 25 11 27 12 31" stroke="#e5e7eb" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="14" cy="21" r="2" fill="#bdbb5b"/>
+              </svg>
+            </button>
+
+            <div class="sam-bar-divider"></div>
+
+            <!-- 5 Samsung Quick Ink Color Dots + Rainbow Custom Picker -->
+            <button class="sam-color-dot active" data-color="#1c1917" style="background:#1c1917;" title="Ink Black"></button>
+            <button class="sam-color-dot" data-color="#1d4ed8" style="background:#1d4ed8;" title="Royal Blue"></button>
+            <button class="sam-color-dot" data-color="#dc2626" style="background:#dc2626;" title="Crimson Red"></button>
+            <button class="sam-color-dot" data-color="#15803d" style="background:#15803d;" title="Emerald Green"></button>
+            <button class="sam-color-dot" data-color="#facc15" style="background:#facc15;" title="Highlighter Yellow"></button>
+            <label class="sam-rainbow-dot" title="Custom Color">
+              <input type="color" id="sam-custom-color" value="#7c3aed">
+            </label>
+
+            <div class="sam-bar-divider"></div>
+
+            <!-- Stroke Thickness Button -->
+            <button class="sam-action-btn" id="sam-thickness-btn" title="Stroke Thickness">
+              <span id="sam-thickness-preview" style="width:8px; height:8px; background:#fff; border-radius:50%; display:block;"></span>
+            </button>
+
+            <!-- Straight Line Toggle (for Highlighter / Pen) -->
+            <button class="sam-action-btn" id="sam-straight-btn" title="Snap Straight Line">╱</button>
+
+            <!-- Stylus-Only Palm Rejection Toggle -->
+            <button class="sam-action-btn" id="sam-palm-btn" title="Stylus-Only Mode (Palm Rejection)">✒️</button>
+
+            <!-- Undo & Redo -->
+            <button class="sam-action-btn" id="sam-undo-btn" title="Undo Stroke" disabled>↶</button>
+            <button class="sam-action-btn" id="sam-redo-btn" title="Redo Stroke" disabled>↷</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Day Scheduled Blocks -->
+      <div class="day-events-list" id="day-events-list"></div>
+    </div>
+  </section>
+
+  <!-- Calendar Grid Ink Bar (for drawing directly on month view) -->
+  <div class="ink-bar" id="ink-bar">
+    <div style="display:flex; align-items:center; gap:6px;">
+      <span style="font-size:12px; font-weight:800; color:var(--accent);">✒️ Calendar Grid Ink</span>
+      <button class="tiny-btn" id="ink-pen-btn">Pen</button>
+      <button class="tiny-btn" id="ink-hi-btn">Highlighter</button>
+      <button class="tiny-btn" id="ink-er-btn">Eraser</button>
+    </div>
+    <div style="display:flex; align-items:center; gap:6px;">
+      <button class="ink-swatch active" data-col="#bdbb5b" style="background:#bdbb5b;"></button>
+      <button class="ink-swatch" data-col="#38bdf8" style="background:#38bdf8;"></button>
+      <button class="ink-swatch" data-col="#f43f5e" style="background:#f43f5e;"></button>
+      <button class="ink-swatch" data-col="#34d399" style="background:#34d399;"></button>
+      <button class="ink-swatch" data-col="#ffffff" style="background:#ffffff;"></button>
+      <button class="tiny-btn" id="ink-undo-btn">Undo</button>
+      <button class="tiny-btn" id="ink-clear-btn" style="color:#fda4af;">Clear</button>
+    </div>
+  </div>
+
+  <!-- MAIN VIEW 1: SAMSUNG CALENDAR GRID-FREE MONTH VIEW -->
+  <section id="view-month" class="samsung-calendar-wrap">
+    <div class="samsung-weekdays">
+      <div>S</div>
+      <div>M</div>
+      <div>T</div>
+      <div>W</div>
+      <div>T</div>
+      <div class="fri">F</div>
+      <div class="sat">S</div>
+    </div>
+    <div class="samsung-month-body" id="samsung-month-body"></div>
+    <canvas id="calendar-ink-canvas"></canvas>
+  </section>
+
+  <!-- SECONDARY VIEWS -->
+  <section id="view-week" class="panel-card hidden"></section>
+  <section id="view-day" class="panel-card hidden"></section>
+  <section id="view-agenda" class="panel-card hidden"></section>
+
+  <section id="view-themes" class="panel-card hidden">
+    <h3 style="font-size:17px; font-weight:800; margin-bottom:10px;">🎨 WiseClock &amp; Theme Customization</h3>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px; margin-bottom:14px;">
+      <button class="tiny-btn preset-btn" data-preset="samsung" style="padding:10px; text-align:left;">🖤 Samsung AMOLED<br><span style="color:var(--text-secondary);">True black &amp; olive-gold</span></button>
+      <button class="tiny-btn preset-btn" data-preset="sapphire" style="padding:10px; text-align:left;">🌌 Midnight Sapphire<br><span style="color:var(--text-secondary);">Deep navy &amp; cobalt</span></button>
+      <button class="tiny-btn preset-btn" data-preset="emerald" style="padding:10px; text-align:left;">🌲 Emerald Chrono<br><span style="color:var(--text-secondary);">Dark forest &amp; mint</span></button>
+      <button class="tiny-btn preset-btn" data-preset="light" style="padding:10px; text-align:left;">☀️ Clean Daylight<br><span style="color:var(--text-secondary);">Crisp white paper</span></button>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-bottom:12px;">
+      <div><label style="font-size:11px; color:var(--text-secondary);">Accent</label><input type="color" id="pick-accent" value="#bdbb5b" style="width:100%; height:34px;"></div>
+      <div><label style="font-size:11px; color:var(--text-secondary);">Background</label><input type="color" id="pick-bg" value="#000000" style="width:100%; height:34px;"></div>
+      <div><label style="font-size:11px; color:var(--text-secondary);">Clock Dial</label><input type="color" id="pick-dial" value="#0a0a0c" style="width:100%; height:34px;"></div>
+      <div><label style="font-size:11px; color:var(--text-secondary);">Numbers</label><input type="color" id="pick-num" value="#e5e7eb" style="width:100%; height:34px;"></div>
+      <div><label style="font-size:11px; color:var(--text-secondary);">Hour Hand</label><input type="color" id="pick-h" value="#ffffff" style="width:100%; height:34px;"></div>
+      <div><label style="font-size:11px; color:var(--text-secondary);">Min Hand</label><input type="color" id="pick-m" value="#bdbb5b" style="width:100%; height:34px;"></div>
+      <div><label style="font-size:11px; color:var(--text-secondary);">Sec Hand</label><input type="color" id="pick-s" value="#38bdf8" style="width:100%; height:34px;"></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:8px; background:#09090b; padding:12px; border-radius:12px;">
+      <label style="font-size:12px;">Tablet Background Image: <input type="file" id="upload-wallpaper" accept="image/*" style="margin-top:4px; display:block;"></label>
+      <label style="font-size:12px;">Clock Dial Image: <input type="file" id="upload-dial-art" accept="image/*" style="margin-top:4px; display:block;"></label>
+      <div style="display:flex; gap:8px;">
+        <button class="tiny-btn" id="clear-wallpaper-btn">Clear Wallpaper</button>
+        <button class="tiny-btn" id="clear-dial-art-btn">Clear Clock Image</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-storage" class="panel-card hidden">
+    <h3 style="font-size:17px; font-weight:800; margin-bottom:8px;">💾 Local Tablet Vault &amp; Backups</h3>
+    <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">
+      All events, handwritten paper strokes, stickers, and calendar ink are saved 100% locally in your tablet's IndexedDB vault.
+    </p>
+    <div id="vault-stats-label" style="font-size:14px; font-weight:700; margin-bottom:12px; color:var(--accent);">Calculating...</div>
+    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+      <button class="tiny-btn" id="export-json-btn" style="padding:10px 14px; background:var(--accent); color:#000;">⬇️ Export Full Backup (.json)</button>
+      <button class="tiny-btn" id="export-ics-btn" style="padding:10px 14px;">📅 Export Calendar (.ics)</button>
+      <label class="tiny-btn" style="padding:10px 14px; cursor:pointer;">
+        ⬆️ Restore Backup (.json)
+        <input type="file" id="import-json-input" accept=".json,application/json" style="display:none;">
+      </label>
+    </div>
+  </section>
+</div>
+
+<!-- SAMSUNG BOTTOM QUICK-ADD PILL + OLIVE-GOLD '+' CIRCLE FAB -->
+<div class="samsung-bottom-dock">
+  <div class="samsung-bottom-inner">
+    <form class="quick-add-pill" id="quick-add-form">
+      <input type="text" id="quick-event-input" placeholder="Add event on Dec 3" autocomplete="off">
+    </form>
+    <button class="samsung-fab-plus" id="open-full-modal-btn" aria-label="Add detailed event">＋</button>
+  </div>
+</div>
+
+<!-- FULL EVENT / TIME-BLOCK MODAL -->
+<div class="modal-backdrop" id="event-modal">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="font-size:17px; font-weight:800;">Add Event / Time Block</h3>
+      <button class="tiny-btn" id="close-modal-btn">✕</button>
+    </div>
+    <input type="text" id="evt-title" class="field-input" placeholder="e.g., Calc study, HST101, Happy birthday!">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <div>
+        <label style="font-size:11px; color:var(--text-secondary);">Date</label>
+        <input type="date" id="evt-date" class="field-input">
+      </div>
+      <div>
+        <label style="font-size:11px; color:var(--text-secondary);">Start Time</label>
+        <input type="time" id="evt-time" class="field-input" value="10:00">
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <div>
+        <label style="font-size:11px; color:var(--text-secondary);">Duration (e.g. 60m, 1h 30m)</label>
+        <input type="text" id="evt-duration" class="field-input" value="60m">
+      </div>
+      <div>
+        <label style="font-size:11px; color:var(--text-secondary);">Display Style</label>
+        <select id="evt-style" class="field-input">
+          <option value="solid">Solid Color Pill</option>
+          <option value="bar">Left Color Bar (Class/Timed)</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <div>
+        <label style="font-size:11px; color:var(--text-secondary);">Color</label>
+        <select id="evt-color" class="field-input">
+          <option value="#0288d1">🔵 Sky Cyan</option>
+          <option value="#00897b">🟢 Teal Green</option>
+          <option value="#c65349">🔴 Coral Red</option>
+          <option value="#2e7d32">🌲 Forest Green</option>
+          <option value="#38bdf8">💎 Electric Blue</option>
+          <option value="#bdbb5b">🟡 Olive Gold</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:11px; color:var(--text-secondary);">Tag</label>
+        <select id="evt-category" class="field-input">
+          <option value="Study">📘 Study</option>
+          <option value="Class">🎓 Class</option>
+          <option value="Personal">✨ Personal</option>
+          <option value="Workout">💪 Workout</option>
+        </select>
+      </div>
+    </div>
+    <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--text-secondary);">
+      <input type="checkbox" id="evt-countdown"> Show countdown badge until date
+    </label>
+    <button class="tiny-btn" id="save-modal-btn" style="padding:12px; background:var(--accent); color:#000; font-size:14px;">Save Event</button>
+  </div>
+</div>
+
+<!-- EXPANDED FULL-SHEET PAPER MODAL -->
+<div class="modal-backdrop" id="expanded-paper-modal-backdrop">
+  <div class="expanded-paper-modal">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div style="font-size:16px; font-weight:800; color:var(--accent);" id="expanded-paper-date-title">Handwritten Paper Sheet</div>
+      <button class="tiny-btn" id="close-expanded-paper-btn" style="padding:6px 12px; background:var(--accent); color:#000;">✓ Done</button>
+    </div>
+    <div id="expanded-paper-mount"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Saved</div>
+
+<script>
+(() => {
+  // === INDEXEDDB LOCAL STORAGE ===
+  const DB_NAME = 'WiseCalendarSamsungVault';
+  let db = null;
+
+  function openVault() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = (e) => {
+        const d = e.target.result;
+        if (!d.objectStoreNames.contains('events')) d.createObjectStore('events', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('dayMeta')) d.createObjectStore('dayMeta', { keyPath: 'dateStr' });
+        if (!d.objectStoreNames.contains('drawings')) d.createObjectStore('drawings', { keyPath: 'monthKey' });
+        if (!d.objectStoreNames.contains('settings')) d.createObjectStore('settings', { keyPath: 'key' });
+      };
+      req.onsuccess = () => { db = req.result; resolve(db); };
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  const dbGetAll = (store) => new Promise((res) => {
+    const req = db.transaction(store, 'readonly').objectStore(store).getAll();
+    req.onsuccess = () => res(req.result || []);
+    req.onerror = () => res([]);
+  });
+
+  const dbPut = (store, val) => new Promise((res) => {
+    const tx = db.transaction(store, 'readwrite');
+    tx.objectStore(store).put(val);
+    tx.oncomplete = () => res(true);
+  });
+
+  const dbDelete = (store, key) => new Promise((res) => {
+    const tx = db.transaction(store, 'readwrite');
+    tx.objectStore(store).delete(key);
+    tx.oncomplete = () => res(true);
+  });
+
+  // === STATE ===
+  const STICKERS = ['📚', '🎯', '💪', '☕', '💻', '⭐', '🔥', '💡', '🏆', '✅'];
+  const MONTH_SHORT = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  const MONTH_NICE = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  const state = {
+    todayStr: formatDateStr(new Date()),
+    selectedDate: formatDateStr(new Date()),
+    viewYear: new Date().getFullYear(),
+    viewMonth: new Date().getMonth(),
+    activeScreen: 'month',
+    dialPeriod: new Date().getHours() >= 12 ? 'PM' : 'AM',
+    events: [],
+    dayMeta: {},
+    drawings: {},
+    theme: {
+      accent: '#bdbb5b',
+      bg: '#000000',
+      dial: '#0a0a0c',
+      num: '#e5e7eb',
+      h: '#ffffff',
+      m: '#bdbb5b',
+      s: '#38bdf8',
+      wallpaper: null,
+      dialArt: null
+    },
+    // Samsung Notes Paper Pen Engine State
+    paperPen: {
+      inputMode: 'pen', // 'pen' | 'type'
+      tool: 'fountain', // 'fountain' | 'calligraphy' | 'ballpoint' | 'pencil' | 'highlighter' | 'eraser' | 'lasso'
+      color: '#1c1917',
+      size: 3,
+      straightLine: false,
+      stylusOnly: false,
+      eraserMode: 'stroke', // 'stroke' | 'area'
+      eraserHighlighterOnly: false,
+      isDrawing: false,
+      currentStroke: null,
+      undoStack: [],
+      redoStack: [],
+      // Lasso selection state
+      lassoPoints: [],
+      selectedIds: [],
+      lassoBox: null,
+      draggingSelection: false,
+      dragLastPt: null
+    },
+    ink: { enabled: false, tool: 'pen', color: '#bdbb5b', drawing: false, history: [] },
+    focus: { presetMins: 25, remainingSecs: 25 * 60, running: false, id: null }
+  };
+
+  function formatDateStr(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function parseDateStr(str) {
+    const [y, m, d] = str.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function parseDuration(str) {
+    const clean = String(str).toLowerCase().replace(/\s+/g, '');
+    let mins = 0;
+    const h = clean.match(/(\d+)(h|hr|hour)/);
+    const m = clean.match(/(\d+)(m|min)/);
+    if (h) mins += parseInt(h[1], 10) * 60;
+    if (m) mins += parseInt(m[1], 10);
+    if (!h && !m && /^\d+$/.test(clean)) mins = parseInt(clean, 10);
+    return Math.max(5, mins || 60);
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._tm);
+    t._tm = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function getDayMeta(dateStr) {
+    if (!state.dayMeta[dateStr]) {
+      state.dayMeta[dateStr] = { dateStr, stickers: [], note: '', paperColor: '#fef9c3', strokes: [] };
+    }
+    if (!Array.isArray(state.dayMeta[dateStr].strokes)) {
+      state.dayMeta[dateStr].strokes = [];
+    }
+    return state.dayMeta[dateStr];
+  }
+
+  // === WISECLOCK RENDERING ===
+  function buildClockMarks() {
+    const ticks = document.getElementById('clock-ticks-layer');
+    const nums = document.getElementById('clock-numbers-layer');
+    ticks.innerHTML = '';
+    nums.innerHTML = '';
+    for (let i = 0; i < 60; i++) {
+      const major = i % 5 === 0;
+      const rad = (i * 6 - 90) * Math.PI / 180;
+      const r1 = major ? 93 : 97.5;
+      const r2 = 102;
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', 120 + r1 * Math.cos(rad));
+      line.setAttribute('y1', 120 + r1 * Math.sin(rad));
+      line.setAttribute('x2', 120 + r2 * Math.cos(rad));
+      line.setAttribute('y2', 120 + r2 * Math.sin(rad));
+      line.setAttribute('stroke', major ? 'rgba(255,255,255,0.6)' : 'rgba(255,255,255,0.2)');
+      line.setAttribute('stroke-width', major ? '1.8' : '1');
+      ticks.appendChild(line);
+    }
+    for (let h = 1; h <= 12; h++) {
+      const rad = (h * 30 - 90) * Math.PI / 180;
+      const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      txt.setAttribute('x', 120 + 82 * Math.cos(rad));
+      txt.setAttribute('y', 120 + 82 * Math.sin(rad));
+      txt.setAttribute('text-anchor', 'middle');
+      txt.setAttribute('dominant-baseline', 'central');
+      txt.textContent = h;
+      nums.appendChild(txt);
+    }
+  }
+
+  function polar(cx, cy, r, deg) {
+    const rad = (deg - 90) * Math.PI / 180;
+    return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+  }
+
+  function arcWedge(cx, cy, rOut, rIn, sDeg, eDeg) {
+    let diff = eDeg - sDeg;
+    if (diff <= 0) diff += 360;
+    if (diff >= 359.9) diff = 359.9;
+    const end = sDeg + diff;
+    const p1 = polar(cx, cy, rOut, sDeg);
+    const p2 = polar(cx, cy, rOut, end);
+    const p3 = polar(cx, cy, rIn, end);
+    const p4 = polar(cx, cy, rIn, sDeg);
+    const lg = diff > 180 ? 1 : 0;
+    return `M ${p1.x} ${p1.y} A ${rOut} ${rOut} 0 ${lg} 1 ${p2.x} ${p2.y} L ${p3.x} ${p3.y} A ${rIn} ${rIn} 0 ${lg} 0 ${p4.x} ${p4.y} Z`;
+  }
+
+  function renderClockSegments() {
+    const layer = document.getElementById('clock-segments-layer');
+    layer.innerHTML = '';
+    const dayEvts = state.events.filter(e => e.dateStr === state.selectedDate);
+    let total = 0;
+    dayEvts.forEach(ev => {
+      total += ev.duration;
+      const [hh, mm] = ev.startTime.split(':').map(Number);
+      const sMin = hh * 60 + mm;
+      const eMin = sMin + ev.duration;
+      const wStart = state.dialPeriod === 'AM' ? 0 : 720;
+      const wEnd = state.dialPeriod === 'AM' ? 720 : 1440;
+      const a = Math.max(sMin, wStart);
+      const b = Math.min(eMin, wEnd);
+      if (b > a) {
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', arcWedge(120, 120, 102, 72, ((a - wStart) / 720) * 360, ((b - wStart) / 720) * 360));
+        path.setAttribute('fill', ev.color);
+        path.setAttribute('fill-opacity', '0.45');
+        path.setAttribute('stroke', ev.color);
+        path.setAttribute('stroke-width', '1.4');
+        layer.appendChild(path);
+      }
+    });
+    document.getElementById('day-planned-summary').textContent =
+      total > 0 ? `${Math.floor(total/60) ? Math.floor(total/60)+'h ' : ''}${total%60}m planned` : 'No blocks on selected day';
+  }
+
+  function tickClock() {
+    const now = new Date();
+    const s = now.getSeconds();
+    const m = now.getMinutes();
+    const h = now.getHours();
+    document.getElementById('hand-second').setAttribute('transform', `rotate(${s * 6} 120 120)`);
+    document.getElementById('hand-minute').setAttribute('transform', `rotate(${m * 6 + s * 0.1} 120 120)`);
+    document.getElementById('hand-hour').setAttribute('transform', `rotate(${(h % 12) * 30 + m * 0.5} 120 120)`);
+    document.getElementById('live-digital-time').textContent =
+      now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+
+  // === SAMSUNG NOTES HANDWRITING ENGINE FOR PAPER NOTE ===
+  function syncPaperCanvasSize() {
+    const stack = document.getElementById('paper-canvas-stack');
+    const base = document.getElementById('paper-ink-base');
+    const active = document.getElementById('paper-ink-active');
+    const rect = stack.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = window.devicePixelRatio || 1;
+    [base, active].forEach(c => {
+      c.width = rect.width * dpr;
+      c.height = rect.height * dpr;
+      const ctx = c.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    });
+    renderAllPaperStrokes();
+  }
+
+  // Draw a single Samsung Notes stroke (normalized 0..1 coordinates so resizing / expanding scales crisply!)
+  function renderSingleStroke(ctx, stroke, w, h, isSelected = false) {
+    const pts = stroke.points;
+    if (!pts || pts.length === 0) return;
+
+    ctx.save();
+    const baseSize = stroke.size || 3;
+
+    if (stroke.tool === 'highlighter') {
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.globalAlpha = 0.34;
+      ctx.strokeStyle = stroke.color;
+      ctx.fillStyle = stroke.color;
+      ctx.lineCap = 'square';
+      ctx.lineJoin = 'round';
+      const hw = Math.max(10, baseSize * 3.4);
+      ctx.lineWidth = hw;
+
+      ctx.beginPath();
+      if (pts.length === 1) {
+        ctx.arc(pts[0].x * w, pts[0].y * h, hw / 2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.moveTo(pts[0].x * w, pts[0].y * h);
+        for (let i = 1; i < pts.length; i++) {
+          ctx.lineTo(pts[i].x * w, pts[i].y * h);
+        }
+        ctx.stroke();
+      }
+    } else if (stroke.tool === 'calligraphy') {
+      ctx.globalAlpha = 0.96;
+      ctx.fillStyle = stroke.color;
+      ctx.strokeStyle = stroke.color;
+      const nibLen = Math.max(3, baseSize * 1.45);
+      const angle = -Math.PI / 5; // 36-degree calligraphy chisel nib
+      const dx = Math.cos(angle) * nibLen;
+      const dy = Math.sin(angle) * nibLen;
+
+      for (let i = 0; i < pts.length; i++) {
+        const p0 = pts[i];
+        const p1 = pts[i + 1] || p0;
+        const press = 0.7 + (p0.p || 0.5) * 0.7;
+        ctx.beginPath();
+        ctx.moveTo(p0.x * w - dx * press, p0.y * h - dy * press);
+        ctx.lineTo(p0.x * w + dx * press, p0.y * h + dy * press);
+        ctx.lineTo(p1.x * w + dx * press, p1.y * h + dy * press);
+        ctx.lineTo(p1.x * w - dx * press, p1.y * h - dy * press);
+        ctx.closePath();
+        ctx.fill();
+      }
+    } else if (stroke.tool === 'fountain') {
+      ctx.globalAlpha = 0.98;
+      ctx.strokeStyle = stroke.color;
+      ctx.fillStyle = stroke.color;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (pts.length === 1) {
+        ctx.beginPath();
+        ctx.arc(pts[0].x * w, pts[0].y * h, baseSize * 0.6, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        for (let i = 1; i < pts.length; i++) {
+          const prev = pts[i - 1];
+          const curr = pts[i];
+          const press = curr.p > 0 ? curr.p : 0.5;
+          ctx.lineWidth = Math.max(1, baseSize * (0.45 + press * 1.25));
+          ctx.beginPath();
+          ctx.moveTo(prev.x * w, prev.y * h);
+          ctx.lineTo(curr.x * w, curr.y * h);
+          ctx.stroke();
+        }
+      }
+    } else if (stroke.tool === 'pencil') {
+      // Graphite textured pencil stroke
+      ctx.globalAlpha = 0.78;
+      ctx.strokeStyle = stroke.color;
+      ctx.fillStyle = stroke.color;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.setLineDash([1.6, 0.7]);
+      for (let i = 1; i < pts.length; i++) {
+        const prev = pts[i - 1];
+        const curr = pts[i];
+        const press = curr.p > 0 ? curr.p : 0.5;
+        ctx.lineWidth = Math.max(0.9, baseSize * (0.6 + press * 0.65));
+        ctx.beginPath();
+        ctx.moveTo(prev.x * w, prev.y * h);
+        ctx.lineTo(curr.x * w, curr.y * h);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    } else {
+      // Ballpoint crisp uniform ink
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = stroke.color;
+      ctx.fillStyle = stroke.color;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = Math.max(1.2, baseSize * 0.85);
+      if (pts.length === 1) {
+        ctx.beginPath();
+        ctx.arc(pts[0].x * w, pts[0].y * h, ctx.lineWidth / 2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x * w, pts[0].y * h);
+        for (let i = 1; i < pts.length; i++) {
+          const midX = ((pts[i - 1].x + pts[i].x) / 2) * w;
+          const midY = ((pts[i - 1].y + pts[i].y) / 2) * h;
+          ctx.quadraticCurveTo(pts[i - 1].x * w, pts[i - 1].y * h, midX, midY);
+        }
+        const last = pts[pts.length - 1];
+        ctx.lineTo(last.x * w, last.y * h);
+        ctx.stroke();
+      }
+    }
+
+    if (isSelected) {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 0.45;
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = baseSize + 5;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x * w, pts[0].y * h);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x * w, pts[i].y * h);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function renderAllPaperStrokes() {
+    const stack = document.getElementById('paper-canvas-stack');
+    const base = document.getElementById('paper-ink-base');
+    const active = document.getElementById('paper-ink-active');
+    const rect = stack.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    const bCtx = base.getContext('2d');
+    const aCtx = active.getContext('2d');
+    bCtx.clearRect(0, 0, rect.width, rect.height);
+    aCtx.clearRect(0, 0, rect.width, rect.height);
+
+    const meta = getDayMeta(state.selectedDate);
+    // Draw highlighters first, then ink strokes so highlighters sit cleanly under pen strokes
+    const highlighters = meta.strokes.filter(s => s.tool === 'highlighter');
+    const inks = meta.strokes.filter(s => s.tool !== 'highlighter');
+
+    highlighters.forEach(s => renderSingleStroke(bCtx, s, rect.width, rect.height, state.paperPen.selectedIds.includes(s.id)));
+    inks.forEach(s => renderSingleStroke(bCtx, s, rect.width, rect.height, state.paperPen.selectedIds.includes(s.id)));
+
+    // Render Lasso Selection Box if active
+    if (state.paperPen.lassoBox) {
+      const b = state.paperPen.lassoBox;
+      aCtx.save();
+      aCtx.strokeStyle = '#0284c7';
+      aCtx.fillStyle = 'rgba(2, 132, 199, 0.08)';
+      aCtx.lineWidth = 1.6;
+      aCtx.setLineDash([5, 4]);
+      aCtx.fillRect(b.minX * rect.width - 6, b.minY * rect.height - 6, (b.maxX - b.minX) * rect.width + 12, (b.maxY - b.minY) * rect.height + 12);
+      aCtx.strokeRect(b.minX * rect.width - 6, b.minY * rect.height - 6, (b.maxX - b.minX) * rect.width + 12, (b.maxY - b.minY) * rect.height + 12);
+      aCtx.restore();
+    }
+
+    document.getElementById('sam-undo-btn').disabled = state.paperPen.undoStack.length === 0;
+    document.getElementById('sam-redo-btn').disabled = state.paperPen.redoStack.length === 0;
+  }
+
+  function pushPaperHistory() {
+    const meta = getDayMeta(state.selectedDate);
+    state.paperPen.undoStack.push(JSON.stringify(meta.strokes));
+    if (state.paperPen.undoStack.length > 30) state.paperPen.undoStack.shift();
+    state.paperPen.redoStack = [];
+  }
+
+  async function savePaperMeta() {
+    const meta = getDayMeta(state.selectedDate);
+    await dbPut('dayMeta', meta);
+    renderMonthView();
+  }
+
+  function pointInPolygon(pt, vs) {
+    let inside = false;
+    for (let i = 0, j = vs.length - 1; i < vs.length; j = i++) {
+      const xi = vs[i].x, yi = vs[i].y;
+      const xj = vs[j].x, yj = vs[j].y;
+      const intersect = ((yi > pt.y) !== (yj > pt.y)) && (pt.x < (xj - xi) * (pt.y - yi) / ((yj - yi) || 1e-7) + xi);
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
+  function computeSelectionBox(strokes, ids) {
+    const sel = strokes.filter(s => ids.includes(s.id));
+    if (!sel.length) return null;
+    let minX = 1, minY = 1, maxX = 0, maxY = 0;
+    sel.forEach(s => s.points.forEach(p => {
+      if (p.x < minX) minX = p.x;
+      if (p.y < minY) minY = p.y;
+      if (p.x > maxX) maxX = p.x;
+      if (p.y > maxY) maxY = p.y;
+    }));
+    return { minX, minY, maxX, maxY };
+  }
+
+  function eraseAtNormalizedPoint(nx, ny, rectW, rectH) {
+    const meta = getDayMeta(state.selectedDate);
+    const radiusPx = Math.max(10, state.paperPen.size * 2.5);
+    let changed = false;
+
+    if (state.paperPen.eraserMode === 'stroke') {
+      const before = meta.strokes.length;
+      meta.strokes = meta.strokes.filter(s => {
+        if (state.paperPen.eraserHighlighterOnly && s.tool !== 'highlighter') return true;
+        const hit = s.points.some(p => Math.hypot((p.x - nx) * rectW, (p.y - ny) * rectH) <= radiusPx);
+        return !hit;
+      });
+      changed = meta.strokes.length !== before;
+    } else {
+      // Area eraser: splits strokes into segments outside the eraser radius
+      const nextStrokes = [];
+      meta.strokes.forEach(s => {
+        if (state.paperPen.eraserHighlighterOnly && s.tool !== 'highlighter') {
+          nextStrokes.push(s);
+          return;
+        }
+        let chunk = [];
+        s.points.forEach(p => {
+          const dist = Math.hypot((p.x - nx) * rectW, (p.y - ny) * rectH);
+          if (dist <= radiusPx) {
+            changed = true;
+            if (chunk.length > 1) {
+              nextStrokes.push({ ...s, id: 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2,6), points: chunk });
+            }
+            chunk = [];
+          } else {
+            chunk.push(p);
+          }
+        });
+        if (chunk.length > 1) {
+          nextStrokes.push({ ...s, id: 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2,6), points: chunk });
+        }
+      });
+      if (changed) meta.strokes = nextStrokes;
+    }
+
+    if (changed) renderAllPaperStrokes();
+    return changed;
+  }
+
+  function initPaperPointerEngine() {
+    const stack = document.getElementById('paper-canvas-stack');
+    const activeCanvas = document.getElementById('paper-ink-active');
+    const aCtx = activeCanvas.getContext('2d');
+
+    stack.addEventListener('pointerdown', (e) => {
+      if (state.paperPen.inputMode !== 'pen') return;
+      if (state.paperPen.stylusOnly && e.pointerType !== 'pen') return;
+
+      e.preventDefault();
+      stack.setPointerCapture(e.pointerId);
+      const rect = stack.getBoundingClientRect();
+      const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      const p = e.pointerType === 'pen' && e.pressure > 0 ? e.pressure : 0.5;
+
+      // Check if dragging an existing Lasso selection box
+      if (state.paperPen.tool === 'lasso' && state.paperPen.lassoBox) {
+        const b = state.paperPen.lassoBox;
+        if (nx >= b.minX - 0.03 && nx <= b.maxX + 0.03 && ny >= b.minY - 0.03 && ny <= b.maxY + 0.03) {
+          pushPaperHistory();
+          state.paperPen.draggingSelection = true;
+          state.paperPen.dragLastPt = { x: nx, y: ny };
+          return;
+        } else {
+          state.paperPen.selectedIds = [];
+          state.paperPen.lassoBox = null;
+          updateLassoPopoverUI();
+          renderAllPaperStrokes();
+        }
+      }
+
+      state.paperPen.isDrawing = true;
+
+      if (state.paperPen.tool === 'eraser') {
+        pushPaperHistory();
+        eraseAtNormalizedPoint(nx, ny, rect.width, rect.height);
+        return;
+      }
+
+      if (state.paperPen.tool === 'lasso') {
+        state.paperPen.lassoPoints = [{ x: nx, y: ny }];
+        return;
+      }
+
+      // Start new ink stroke
+      pushPaperHistory();
+      state.paperPen.currentStroke = {
+        id: 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        tool: state.paperPen.tool,
+        color: state.paperPen.color,
+        size: state.paperPen.size,
+        straight: state.paperPen.straightLine,
+        points: [{ x: nx, y: ny, p }]
+      };
+
+      aCtx.clearRect(0, 0, rect.width, rect.height);
+      renderSingleStroke(aCtx, state.paperPen.currentStroke, rect.width, rect.height);
+    });
+
+    stack.addEventListener('pointermove', (e) => {
+      if (state.paperPen.inputMode !== 'pen') return;
+      const rect = stack.getBoundingClientRect();
+      const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      const p = e.pointerType === 'pen' && e.pressure > 0 ? e.pressure : 0.5;
+
+      // Dragging Lasso-selected handwriting
+      if (state.paperPen.draggingSelection && state.paperPen.dragLastPt) {
+        const dx = nx - state.paperPen.dragLastPt.x;
+        const dy = ny - state.paperPen.dragLastPt.y;
+        const meta = getDayMeta(state.selectedDate);
+        meta.strokes.forEach(s => {
+          if (state.paperPen.selectedIds.includes(s.id)) {
+            s.points.forEach(pt => { pt.x += dx; pt.y += dy; });
+          }
+        });
+        state.paperPen.lassoBox = computeSelectionBox(meta.strokes, state.paperPen.selectedIds);
+        state.paperPen.dragLastPt = { x: nx, y: ny };
+        renderAllPaperStrokes();
+        return;
+      }
+
+      if (!state.paperPen.isDrawing) return;
+
+      if (state.paperPen.tool === 'eraser') {
+        eraseAtNormalizedPoint(nx, ny, rect.width, rect.height);
+        return;
+      }
+
+      if (state.paperPen.tool === 'lasso') {
+        state.paperPen.lassoPoints.push({ x: nx, y: ny });
+        aCtx.clearRect(0, 0, rect.width, rect.height);
+        aCtx.save();
+        aCtx.strokeStyle = '#0284c7';
+        aCtx.lineWidth = 1.6;
+        aCtx.setLineDash([4, 4]);
+        aCtx.beginPath();
+        state.paperPen.lassoPoints.forEach((pt, idx) => {
+          if (idx === 0) aCtx.moveTo(pt.x * rect.width, pt.y * rect.height);
+          else aCtx.lineTo(pt.x * rect.width, pt.y * rect.height);
+        });
+        aCtx.stroke();
+        aCtx.restore();
+        return;
+      }
+
+      const st = state.paperPen.currentStroke;
+      if (!st) return;
+
+      if (st.straight) {
+        st.points = [st.points[0], { x: nx, y: ny, p }];
+      } else {
+        st.points.push({ x: nx, y: ny, p });
+      }
+
+      aCtx.clearRect(0, 0, rect.width, rect.height);
+      renderSingleStroke(aCtx, st, rect.width, rect.height);
+    });
+
+    const endStroke = async () => {
+      if (state.paperPen.draggingSelection) {
+        state.paperPen.draggingSelection = false;
+        state.paperPen.dragLastPt = null;
+        await savePaperMeta();
+        return;
+      }
+
+      if (!state.paperPen.isDrawing) return;
+      state.paperPen.isDrawing = false;
+      const rect = stack.getBoundingClientRect();
+      aCtx.clearRect(0, 0, rect.width, rect.height);
+
+      if (state.paperPen.tool === 'eraser') {
+        await savePaperMeta();
+        return;
+      }
+
+      if (state.paperPen.tool === 'lasso') {
+        const poly = state.paperPen.lassoPoints;
+        const meta = getDayMeta(state.selectedDate);
+        if (poly.length > 4) {
+          const hits = meta.strokes.filter(s => s.points.some(pt => pointInPolygon(pt, poly))).map(s => s.id);
+          state.paperPen.selectedIds = hits;
+          state.paperPen.lassoBox = computeSelectionBox(meta.strokes, hits);
+        }
+        state.paperPen.lassoPoints = [];
+        updateLassoPopoverUI();
+        renderAllPaperStrokes();
+        return;
+      }
+
+      if (state.paperPen.currentStroke) {
+        const meta = getDayMeta(state.selectedDate);
+        meta.strokes.push(state.paperPen.currentStroke);
+        state.paperPen.currentStroke = null;
+        renderAllPaperStrokes();
+        await savePaperMeta();
+      }
+    };
+
+    stack.addEventListener('pointerup', endStroke);
+    stack.addEventListener('pointercancel', endStroke);
+  }
+
+  function updateSamsungNibColors(hex) {
+    document.querySelectorAll('.nib-ink-band, .nib-ink-fill').forEach(el => {
+      el.setAttribute('fill', hex);
+    });
+    document.getElementById('sam-thickness-preview').style.background = hex;
+  }
+
+  function updateLassoPopoverUI() {
+    const hasSel = state.paperPen.selectedIds.length > 0;
+    document.getElementById('lasso-status-text').textContent = hasSel
+      ? `${state.paperPen.selectedIds.length} stroke(s) selected — drag box to move`
+      : 'Draw a loop around handwriting to select';
+    document.getElementById('lasso-recolor-btn').classList.toggle('hidden', !hasSel);
+    document.getElementById('lasso-delete-btn').classList.toggle('hidden', !hasSel);
+  }
+
+  function bindSamsungPenToolbar() {
+    const sizePop = document.getElementById('sam-size-popover');
+    const eraserPop = document.getElementById('sam-eraser-popover');
+    const lassoPop = document.getElementById('sam-lasso-popover');
+
+    const closeAllPopovers = () => {
+      sizePop.classList.remove('open');
+      eraserPop.classList.remove('open');
+      lassoPop.classList.remove('open');
+    };
+
+    // Pen / Tool Nib Buttons
+    document.querySelectorAll('.sam-nib-btn').forEach(btn => {
+      btn.onclick = () => {
+        const tool = btn.dataset.tool;
+        const alreadyActive = state.paperPen.tool === tool;
+        state.paperPen.tool = tool;
+        state.paperPen.inputMode = 'pen';
+        updatePaperInputModeUI();
+
+        document.querySelectorAll('.sam-nib-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
+
+        // Clear lasso selection if switching away from lasso
+        if (tool !== 'lasso') {
+          state.paperPen.selectedIds = [];
+          state.paperPen.lassoBox = null;
+          renderAllPaperStrokes();
+        }
+
+        // Default highlighter to yellow if current color is dark ink
+        if (tool === 'highlighter' && (state.paperPen.color === '#1c1917' || state.paperPen.color === '#000000')) {
+          setPaperColor('#facc15');
+        }
+
+        // Toggle context popover when tapping active tool or selecting Eraser/Lasso
+        if (tool === 'eraser') {
+          const wasOpen = eraserPop.classList.contains('open');
+          closeAllPopovers();
+          if (!alreadyActive || !wasOpen) eraserPop.classList.add('open');
+        } else if (tool === 'lasso') {
+          closeAllPopovers();
+          updateLassoPopoverUI();
+          lassoPop.classList.add('open');
+        } else if (alreadyActive) {
+          const wasOpen = sizePop.classList.contains('open');
+          closeAllPopovers();
+          if (!wasOpen) sizePop.classList.add('open');
+        } else {
+          closeAllPopovers();
+        }
+      };
+    });
+
+    // Color Dots
+    function setPaperColor(hex) {
+      state.paperPen.color = hex;
+      document.querySelectorAll('.sam-color-dot').forEach(d => d.classList.toggle('active', d.dataset.color.toLowerCase() === hex.toLowerCase()));
+      updateSamsungNibColors(hex);
+    }
+
+    document.querySelectorAll('.sam-color-dot').forEach(dot => {
+      dot.onclick = () => {
+        setPaperColor(dot.dataset.color);
+        if (state.paperPen.tool === 'eraser') {
+          document.querySelector('.sam-nib-btn[data-tool="fountain"]').click();
+        }
+      };
+    });
+
+    document.getElementById('sam-custom-color').addEventListener('input', (e) => {
+      setPaperColor(e.target.value);
+    });
+
+    // Thickness Popover & Presets
+    document.getElementById('sam-thickness-btn').onclick = () => {
+      const open = sizePop.classList.contains('open');
+      closeAllPopovers();
+      if (!open) sizePop.classList.add('open');
+    };
+
+    document.querySelectorAll('.size-preset-dot').forEach(dot => {
+      dot.onclick = () => {
+        const s = parseFloat(dot.dataset.size);
+        state.paperPen.size = s;
+        document.getElementById('sam-size-slider').value = s;
+        document.querySelectorAll('.size-preset-dot').forEach(x => x.classList.remove('active'));
+        dot.classList.add('active');
+        const px = Math.min(18, Math.max(4, s * 1.5));
+        const prev = document.getElementById('sam-thickness-preview');
+        prev.style.width = px + 'px';
+        prev.style.height = px + 'px';
+      };
+    });
+
+    document.getElementById('sam-size-slider').addEventListener('input', (e) => {
+      const s = parseFloat(e.target.value);
+      state.paperPen.size = s;
+      const px = Math.min(18, Math.max(4, s * 1.5));
+      const prev = document.getElementById('sam-thickness-preview');
+      prev.style.width = px + 'px';
+      prev.style.height = px + 'px';
+    });
+
+    // Straight Line Snap Toggle
+    document.getElementById('sam-straight-btn').onclick = (e) => {
+      state.paperPen.straightLine = !state.paperPen.straightLine;
+      e.currentTarget.classList.toggle('toggled-on', state.paperPen.straightLine);
+      showToast(state.paperPen.straightLine ? 'Straight Line Snap ON' : 'Freehand Stroke ON');
+    };
+
+    // Stylus-Only Palm Rejection Toggle
+    document.getElementById('sam-palm-btn').onclick = (e) => {
+      state.paperPen.stylusOnly = !state.paperPen.stylusOnly;
+      e.currentTarget.classList.toggle('toggled-on', state.paperPen.stylusOnly);
+      document.getElementById('paper-canvas-stack').style.touchAction = state.paperPen.stylusOnly ? 'pan-y' : 'none';
+      showToast(state.paperPen.stylusOnly ? 'Stylus-Only Mode (Palm Rejection ON)' : 'Touch + Stylus Writing ON');
+    };
+
+    // Eraser Sub-Options
+    document.getElementById('eraser-stroke-btn').onclick = () => {
+      state.paperPen.eraserMode = 'stroke';
+      document.getElementById('eraser-stroke-btn').classList.add('active-pill');
+      document.getElementById('eraser-area-btn').classList.remove('active-pill');
+    };
+    document.getElementById('eraser-area-btn').onclick = () => {
+      state.paperPen.eraserMode = 'area';
+      document.getElementById('eraser-area-btn').classList.add('active-pill');
+      document.getElementById('eraser-stroke-btn').classList.remove('active-pill');
+    };
+    document.getElementById('eraser-highlighter-only').onchange = (e) => {
+      state.paperPen.eraserHighlighterOnly = e.target.checked;
+    };
+    document.getElementById('paper-clear-all-btn').onclick = async () => {
+      const meta = getDayMeta(state.selectedDate);
+      if (!meta.strokes.length) return;
+      pushPaperHistory();
+      meta.strokes = [];
+      renderAllPaperStrokes();
+      await savePaperMeta();
+      closeAllPopovers();
+      showToast('Paper ink cleared');
+    };
+
+    // Lasso Selection Actions
+    document.getElementById('lasso-recolor-btn').onclick = async () => {
+      const meta = getDayMeta(state.selectedDate);
+      if (!state.paperPen.selectedIds.length) return;
+      pushPaperHistory();
+      meta.strokes.forEach(s => {
+        if (state.paperPen.selectedIds.includes(s.id)) s.color = state.paperPen.color;
+      });
+      renderAllPaperStrokes();
+      await savePaperMeta();
+      showToast('Selection recolored');
+    };
+
+    document.getElementById('lasso-delete-btn').onclick = async () => {
+      const meta = getDayMeta(state.selectedDate);
+      if (!state.paperPen.selectedIds.length) return;
+      pushPaperHistory();
+      meta.strokes = meta.strokes.filter(s => !state.paperPen.selectedIds.includes(s.id));
+      state.paperPen.selectedIds = [];
+      state.paperPen.lassoBox = null;
+      updateLassoPopoverUI();
+      renderAllPaperStrokes();
+      await savePaperMeta();
+      showToast('Selection deleted');
+    };
+
+    // Undo & Redo
+    document.getElementById('sam-undo-btn').onclick = async () => {
+      if (!state.paperPen.undoStack.length) return;
+      const meta = getDayMeta(state.selectedDate);
+      state.paperPen.redoStack.push(JSON.stringify(meta.strokes));
+      meta.strokes = JSON.parse(state.paperPen.undoStack.pop());
+      state.paperPen.selectedIds = [];
+      state.paperPen.lassoBox = null;
+      renderAllPaperStrokes();
+      await savePaperMeta();
+    };
+
+    document.getElementById('sam-redo-btn').onclick = async () => {
+      if (!state.paperPen.redoStack.length) return;
+      const meta = getDayMeta(state.selectedDate);
+      state.paperPen.undoStack.push(JSON.stringify(meta.strokes));
+      meta.strokes = JSON.parse(state.paperPen.redoStack.pop());
+      renderAllPaperStrokes();
+      await savePaperMeta();
+    };
+  }
+
+  function updatePaperInputModeUI() {
+    const isPen = state.paperPen.inputMode === 'pen';
+    document.getElementById('paper-mode-pen-btn').classList.toggle('active', isPen);
+    document.getElementById('paper-mode-type-btn').classList.toggle('active', !isPen);
+    document.getElementById('day-paper-note').classList.toggle('text-active', !isPen);
+    if (!isPen) document.getElementById('day-paper-note').focus();
+  }
+
+  // === DAY STUDIO (STICKERS, PAPER NOTE, BLOCKS) ===
+  function renderDayStudio() {
+    const dObj = parseDateStr(state.selectedDate);
+    document.getElementById('selected-date-heading').textContent =
+      dObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    document.getElementById('expanded-paper-date-title').textContent =
+      '✒️ ' + dObj.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+
+    const quickLabel = `${MONTH_NICE[dObj.getMonth()]} ${dObj.getDate()}`;
+    document.getElementById('quick-event-input').placeholder = `Add event on ${quickLabel}`;
+
+    const meta = getDayMeta(state.selectedDate);
+
+    // Stickers
+    const row = document.getElementById('stickers-row');
+    row.innerHTML = '';
+    STICKERS.forEach(st => {
+      const b = document.createElement('button');
+      b.className = 'sticker-chip' + (meta.stickers.includes(st) ? ' active' : '');
+      b.textContent = st;
+      b.onclick = async () => {
+        const cur = getDayMeta(state.selectedDate);
+        if (cur.stickers.includes(st)) cur.stickers = cur.stickers.filter(x => x !== st);
+        else { if (cur.stickers.length >= 3) cur.stickers.shift(); cur.stickers.push(st); }
+        await dbPut('dayMeta', cur);
+        renderDayStudio();
+        renderMonthView();
+      };
+      row.appendChild(b);
+    });
+
+    // Paper Note Color & Typed Text
+    document.getElementById('paper-pad').style.setProperty('--paper-bg', meta.paperColor || '#fef9c3');
+    const noteInput = document.getElementById('day-paper-note');
+    if (noteInput.value !== (meta.note || '')) noteInput.value = meta.note || '';
+
+    // Sync & render handwritten strokes for selected date
+    requestAnimationFrame(syncPaperCanvasSize);
+
+    // Scheduled Blocks List
+    const dayEvts = state.events.filter(e => e.dateStr === state.selectedDate).sort((a,b) => a.startTime.localeCompare(b.startTime));
+    const studyMins = dayEvts.filter(e => e.category === 'Study' || e.category === 'Class').reduce((s, e) => s + e.duration, 0);
+    document.getElementById('study-badge-pill').textContent = studyMins > 0 ? `📘 ${studyMins}m study` : '';
+
+    const list = document.getElementById('day-events-list');
+    list.innerHTML = '';
+    dayEvts.forEach(ev => {
+      const div = document.createElement('div');
+      div.className = 'day-evt-item';
+      div.style.borderLeftColor = ev.color;
+      div.innerHTML = `
+        <div><b>${ev.title}</b> <span style="color:var(--text-secondary);">· ${ev.startTime} (${ev.duration}m)</span></div>
+        <button class="tiny-btn" style="color:#fda4af;">✕</button>`;
+      div.querySelector('button').onclick = async () => {
+        state.events = state.events.filter(x => x.id !== ev.id);
+        await dbDelete('events', ev.id);
+        refreshAll();
+        showToast('Event removed');
+      };
+      list.appendChild(div);
+    });
+  }
+
+  // === SAMSUNG GRID-FREE MONTH VIEW ===
+  function renderMonthView() {
+    document.getElementById('samsung-month-label').innerHTML =
+      `${MONTH_SHORT[state.viewMonth]}<span class="samsung-year-sub">${state.viewYear}</span>`;
+
+    const body = document.getElementById('samsung-month-body');
+    body.innerHTML = '';
+
+    const firstDay = new Date(state.viewYear, state.viewMonth, 1).getDay();
+    const daysInMonth = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
+    const prevMonthDays = new Date(state.viewYear, state.viewMonth, 0).getDate();
+    const countdowns = state.events.filter(e => e.countdown && e.dateStr >= state.todayStr);
+
+    const totalCells = firstDay + daysInMonth > 35 ? 42 : 35;
+    let idx = 0;
+
+    for (let r = 0; r < totalCells / 7; r++) {
+      const weekRow = document.createElement('div');
+      weekRow.className = 'samsung-week-row';
+
+      for (let c = 0; c < 7; c++) {
+        let cellDate;
+        let isOther = false;
+        if (idx < firstDay) {
+          cellDate = new Date(state.viewYear, state.viewMonth - 1, prevMonthDays - firstDay + idx + 1);
+          isOther = true;
+        } else if (idx >= firstDay + daysInMonth) {
+          cellDate = new Date(state.viewYear, state.viewMonth + 1, idx - (firstDay + daysInMonth) + 1);
+          isOther = true;
+        } else {
+          cellDate = new Date(state.viewYear, state.viewMonth, idx - firstDay + 1);
+        }
+        idx++;
+
+        const dStr = formatDateStr(cellDate);
+        const dow = cellDate.getDay();
+        const col = document.createElement('div');
+        col.className = 'samsung-day-col';
+        if (dow === 5) col.classList.add('fri');
+        if (dow === 6) col.classList.add('sat');
+        if (isOther) col.classList.add('other-month');
+        if (dStr === state.todayStr) col.classList.add('today');
+        if (dStr === state.selectedDate) col.classList.add('selected');
+
+        const meta = state.dayMeta[dStr];
+        const stickers = meta && meta.stickers ? meta.stickers.join('') : '';
+        const hasTypedNote = meta && meta.note && meta.note.trim().length > 0;
+        const hasInkNote = meta && Array.isArray(meta.strokes) && meta.strokes.length > 0;
+
+        const dayEvts = state.events.filter(e => e.dateStr === dStr).sort((a,b) => a.startTime.localeCompare(b.startTime));
+        let evHtml = dayEvts.slice(0, 3).map(ev => {
+          if (ev.style === 'bar') {
+            return `<div class="sam-pill-bar" style="border-left-color:${ev.color};">${ev.title}</div>`;
+          }
+          return `<div class="sam-pill-solid" style="background:${ev.color};">${ev.title}</div>`;
+        }).join('');
+
+        if (dayEvts.length > 3) {
+          evHtml += `<div style="font-size:10px; color:var(--text-secondary); font-weight:700;">+${dayEvts.length - 3}</div>`;
+        }
+
+        const cd = countdowns.find(e => e.dateStr === dStr);
+        let cdHtml = '';
+        if (cd) {
+          const diff = Math.round((parseDateStr(dStr) - parseDateStr(state.todayStr)) / 86400000);
+          cdHtml = `<span class="sam-countdown-tag">${diff === 0 ? 'TODAY' : diff + 'd'}</span>`;
+        }
+
+        col.innerHTML = `
+          <div class="samsung-day-num-row">
+            <span class="samsung-day-num">${cellDate.getDate()}</span>
+          </div>
+          ${(stickers || hasTypedNote || hasInkNote) ? `<div class="cell-sticker-strip">${stickers}${hasInkNote ? '<span class="ink-indicator">✒️</span>' : ''}${hasTypedNote ? '<span class="note-indicator"></span>' : ''}</div>` : ''}
+          ${cdHtml}
+          <div class="samsung-events-stack">${evHtml}</div>
+        `;
+
+        col.onclick = () => {
+          state.selectedDate = dStr;
+          state.paperPen.undoStack = [];
+          state.paperPen.redoStack = [];
+          state.paperPen.selectedIds = [];
+          state.paperPen.lassoBox = null;
+          renderDayStudio();
+          renderClockSegments();
+          renderMonthView();
+        };
+
+        weekRow.appendChild(col);
+      }
+      body.appendChild(weekRow);
+    }
+
+    requestAnimationFrame(loadInkCanvas);
+  }
+
+  // === SECONDARY VIEWS ===
+  function renderSecondaryViews() {
+    const wBox = document.getElementById('view-week');
+    const sel = parseDateStr(state.selectedDate);
+    const start = new Date(sel); start.setDate(sel.getDate() - sel.getDay());
+    let wHtml = '<div style="display:grid; grid-template-columns:repeat(7,1fr); gap:6px;">';
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(start); d.setDate(start.getDate() + i);
+      const dStr = formatDateStr(d);
+      const evs = state.events.filter(e => e.dateStr === dStr);
+      wHtml += `<div style="background:#08080a; border:1px solid ${dStr===state.selectedDate?'var(--accent)':'var(--divider-line)'}; border-radius:12px; padding:8px; min-height:240px;">
+        <div style="font-size:12px; font-weight:800; margin-bottom:6px; color:${d.getDay()===5?'var(--friday-color)':d.getDay()===6?'var(--saturday-color)':'#fff'};">
+          ${d.toLocaleDateString('en-US',{weekday:'short',day:'numeric'})}
+        </div>
+        <div style="display:flex; flex-direction:column; gap:4px;">
+          ${evs.map(e => `<div class="sam-pill-solid" style="background:${e.color};">${e.startTime} ${e.title}</div>`).join('') || '<span style="font-size:11px; color:var(--text-muted);">—</span>'}
+        </div>
+      </div>`;
+    }
+    wHtml += '</div>';
+    wBox.innerHTML = wHtml;
+
+    const dBox = document.getElementById('view-day');
+    const dEvs = state.events.filter(e => e.dateStr === state.selectedDate);
+    let dHtml = '';
+    for (let h = 6; h <= 23; h++) {
+      const hh = String(h).padStart(2, '0');
+      const slot = dEvs.filter(e => e.startTime.startsWith(hh + ':'));
+      dHtml += `<div class="timeline-slot">
+        <div style="font-size:11px; color:var(--text-secondary); padding:8px 8px 0 0; text-align:right;">${hh}:00</div>
+        <div style="padding:6px 8px; border-left:1px solid var(--divider-line); display:flex; flex-wrap:wrap; gap:6px;">
+          ${slot.map(e => `<div class="sam-pill-solid" style="background:${e.color}; width:auto; padding:5px 10px;">${e.startTime} ${e.title} (${e.duration}m)</div>`).join('')}
+        </div>
+      </div>`;
+    }
+    dBox.innerHTML = dHtml;
+
+    const aBox = document.getElementById('view-agenda');
+    const sorted = [...state.events].sort((a,b) => (a.dateStr+a.startTime).localeCompare(b.dateStr+b.startTime));
+    aBox.innerHTML = sorted.length
+      ? sorted.map(e => `<div class="day-evt-item" style="border-left-color:${e.color}; margin-bottom:6px;"><div><b>${e.title}</b> <span style="color:var(--text-secondary);">· ${e.dateStr} at ${e.startTime} (${e.duration}m)</span></div></div>`).join('')
+      : '<div style="color:var(--text-muted); text-align:center; padding:20px;">No events scheduled yet.</div>';
+  }
+
+  // === CALENDAR GRID M-PENCIL CANVAS ===
+  const monthKey = () => `${state.viewYear}-${String(state.viewMonth + 1).padStart(2, '0')}`;
+
+  function loadInkCanvas() {
+    const canvas = document.getElementById('calendar-ink-canvas');
+    const wrap = document.getElementById('view-month');
+    const r = wrap.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = r.width * dpr;
+    canvas.height = r.height * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, r.width, r.height);
+    const saved = state.drawings[monthKey()];
+    if (saved) {
+      const img = new Image();
+      img.onload = () => ctx.drawImage(img, 0, 0, r.width, r.height);
+      img.src = saved;
+    }
+  }
+
+  function initInkPointerEvents() {
+    const canvas = document.getElementById('calendar-ink-canvas');
+    const ctx = canvas.getContext('2d');
+    let last = null;
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!state.ink.enabled) return;
+      canvas.setPointerCapture(e.pointerId);
+      const r = canvas.getBoundingClientRect();
+      state.ink.history.push(canvas.toDataURL());
+      if (state.ink.history.length > 15) state.ink.history.shift();
+      state.ink.drawing = true;
+      last = { x: e.clientX - r.left, y: e.clientY - r.top };
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!state.ink.enabled || !state.ink.drawing || !last) return;
+      const r = canvas.getBoundingClientRect();
+      const pt = { x: e.clientX - r.left, y: e.clientY - r.top };
+      const p = e.pointerType === 'pen' && e.pressure > 0 ? e.pressure : 0.5;
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (state.ink.tool === 'eraser') {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.lineWidth = 22;
+      } else if (state.ink.tool === 'highlighter') {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.strokeStyle = state.ink.color;
+        ctx.globalAlpha = 0.28;
+        ctx.lineWidth = 16;
+      } else {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.strokeStyle = state.ink.color;
+        ctx.globalAlpha = 0.95;
+        ctx.lineWidth = 2 + p * 3.2;
+      }
+      ctx.beginPath();
+      ctx.moveTo(last.x, last.y);
+      ctx.lineTo(pt.x, pt.y);
+      ctx.stroke();
+      ctx.restore();
+      last = pt;
+    });
+
+    const finish = async () => {
+      if (!state.ink.drawing) return;
+      state.ink.drawing = false;
+      last = null;
+      const k = monthKey();
+      const url = canvas.toDataURL('image/png');
+      state.drawings[k] = url;
+      await dbPut('drawings', { monthKey: k, dataUrl: url });
+    };
+    canvas.addEventListener('pointerup', finish);
+    canvas.addEventListener('pointercancel', finish);
+  }
+
+  // === THEME APPLICATION ===
+  const PRESETS = {
+    samsung:  { accent: '#bdbb5b', bg: '#000000', dial: '#0a0a0c', num: '#e5e7eb', h: '#ffffff', m: '#bdbb5b', s: '#38bdf8' },
+    sapphire: { accent: '#3b82f6', bg: '#060913', dial: '#0d1324', num: '#cbd5e1', h: '#f8fafc', m: '#60a5fa', s: '#f59e0b' },
+    emerald:  { accent: '#10b981', bg: '#050e0a', dial: '#0a1912', num: '#a7f3d0', h: '#ecfdf5', m: '#34d399', s: '#fbbf24' },
+    light:    { accent: '#7c7a26', bg: '#f8fafc', dial: '#ffffff', num: '#0f172a', h: '#0f172a', m: '#7c7a26', s: '#dc2626' }
+  };
+
+  function applyTheme(t) {
+    state.theme = { ...state.theme, ...t };
+    const r = document.documentElement;
+    r.style.setProperty('--accent', t.accent);
+    r.style.setProperty('--bg-primary', t.bg);
+    r.style.setProperty('--clock-face-bg', t.dial);
+    r.style.setProperty('--clock-number', t.num);
+    r.style.setProperty('--hand-hour', t.h);
+    r.style.setProperty('--hand-minute', t.m);
+    r.style.setProperty('--hand-second', t.s);
+    const light = t.bg.toLowerCase() === '#f8fafc' || t.bg.toLowerCase() === '#ffffff';
+    r.style.setProperty('--text-primary', light ? '#0f172a' : '#ffffff');
+    r.style.setProperty('--bg-card', light ? '#ffffff' : '#121215');
+    r.style.setProperty('--divider-line', light ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.14)');
+    r.style.setProperty('--bg-image', t.wallpaper ? `url(${t.wallpaper})` : 'none');
+
+    const imgEl = document.getElementById('clock-bg-image-el');
+    const face = document.getElementById('clock-face-circle');
+    if (t.dialArt) {
+      imgEl.setAttribute('href', t.dialArt);
+      imgEl.style.display = 'block';
+      face.setAttribute('fill', 'url(#customClockPattern)');
+    } else {
+      imgEl.style.display = 'none';
+      face.setAttribute('fill', 'var(--clock-face-bg)');
+    }
+    dbPut('settings', { key: 'theme', value: state.theme });
+  }
+
+  function switchScreen(screen) {
+    state.activeScreen = screen;
+    document.querySelectorAll('.drawer-item').forEach(b => b.classList.toggle('active', b.dataset.nav === screen));
+    document.getElementById('view-month').classList.toggle('hidden', screen !== 'month');
+    document.getElementById('view-week').classList.toggle('hidden', screen !== 'week');
+    document.getElementById('view-day').classList.toggle('hidden', screen !== 'day');
+    document.getElementById('view-agenda').classList.toggle('hidden', screen !== 'agenda');
+    document.getElementById('view-themes').classList.toggle('hidden', screen !== 'themes');
+    document.getElementById('view-storage').classList.toggle('hidden', screen !== 'storage');
+    document.getElementById('month-header-bar').classList.toggle('hidden', !['month','week','day'].includes(screen));
+    if (screen === 'month') requestAnimationFrame(loadInkCanvas);
+    if (screen !== 'month') renderSecondaryViews();
+    if (screen === 'storage') updateStorageLabel();
+  }
+
+  function updateStorageLabel() {
+    const kb = (new Blob([JSON.stringify({ events: state.events, dayMeta: state.dayMeta, drawings: state.drawings })]).size / 1024).toFixed(1);
+    document.getElementById('vault-stats-label').textContent = `${kb} KB stored in tablet · ${state.events.length} events · ${Object.keys(state.drawings).length} ink pages`;
+    document.getElementById('drawer-vault-info').textContent = `Local Vault · ${state.events.length} events`;
+  }
+
+  function refreshAll() {
+    document.getElementById('today-square-btn').textContent = new Date().getDate();
+    renderClockSegments();
+    renderDayStudio();
+    renderMonthView();
+    renderSecondaryViews();
+    updateStorageLabel();
+  }
+
+  // === EVENT WIRING ===
+  function bindEvents() {
+    const drawer = document.getElementById('nav-drawer');
+    const backdrop = document.getElementById('drawer-backdrop');
+    document.getElementById('open-drawer-btn').onclick = () => { drawer.classList.add('open'); backdrop.classList.add('open'); };
+    backdrop.onclick = () => { drawer.classList.remove('open'); backdrop.classList.remove('open'); };
+    document.querySelectorAll('.drawer-item').forEach(btn => {
+      btn.onclick = () => {
+        drawer.classList.remove('open');
+        backdrop.classList.remove('open');
+        switchScreen(btn.dataset.nav);
+      };
+    });
+
+    document.getElementById('toggle-clock-deck-btn').onclick = () => {
+      document.getElementById('upper-deck').classList.toggle('collapsed');
+      requestAnimationFrame(() => { syncPaperCanvasSize(); loadInkCanvas(); });
+    };
+
+    document.getElementById('today-square-btn').onclick = () => {
+      const now = new Date();
+      state.todayStr = formatDateStr(now);
+      state.selectedDate = state.todayStr;
+      state.viewYear = now.getFullYear();
+      state.viewMonth = now.getMonth();
+      switchScreen('month');
+      refreshAll();
+    };
+
+    document.getElementById('prev-month-btn').onclick = () => {
+      state.viewMonth--;
+      if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear--; }
+      renderMonthView();
+    };
+    document.getElementById('next-month-btn').onclick = () => {
+      state.viewMonth++;
+      if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear++; }
+      renderMonthView();
+    };
+
+    // Paper Pen vs Keyboard Mode & Full-Sheet Expand
+    document.getElementById('paper-mode-pen-btn').onclick = () => {
+      state.paperPen.inputMode = 'pen';
+      updatePaperInputModeUI();
+    };
+    document.getElementById('paper-mode-type-btn').onclick = () => {
+      state.paperPen.inputMode = 'type';
+      updatePaperInputModeUI();
+    };
+
+    const paperPad = document.getElementById('paper-pad');
+    const paperStage = document.getElementById('paper-writing-stage');
+    const expandBackdrop = document.getElementById('expanded-paper-modal-backdrop');
+    const expandMount = document.getElementById('expanded-paper-mount');
+    const studioCol = document.querySelector('.day-studio-col');
+    const dayEventsList = document.getElementById('day-events-list');
+
+    document.getElementById('expand-paper-btn').onclick = () => {
+      expandMount.appendChild(paperPad);
+      paperStage.classList.add('expanded-stage');
+      document.getElementById('expand-paper-btn').classList.add('hidden');
+      expandBackdrop.classList.add('open');
+      requestAnimationFrame(syncPaperCanvasSize);
+    };
+
+    document.getElementById('close-expanded-paper-btn').onclick = () => {
+      studioCol.insertBefore(paperPad, dayEventsList);
+      paperStage.classList.remove('expanded-stage');
+      document.getElementById('expand-paper-btn').classList.remove('hidden');
+      expandBackdrop.classList.remove('open');
+      requestAnimationFrame(syncPaperCanvasSize);
+    };
+
+    // Search
+    document.getElementById('toggle-search-btn').onclick = () => {
+      const bar = document.getElementById('search-bar-strip');
+      bar.classList.toggle('open');
+      if (bar.classList.contains('open')) document.getElementById('search-query-input').focus();
+      else document.getElementById('search-results-box').classList.add('hidden');
+    };
+    document.getElementById('close-search-btn').onclick = () => {
+      document.getElementById('search-bar-strip').classList.remove('open');
+      document.getElementById('search-results-box').classList.add('hidden');
+    };
+    document.getElementById('search-query-input').addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      const box = document.getElementById('search-results-box');
+      if (!q) { box.classList.add('hidden'); return; }
+      const hits = state.events.filter(ev => ev.title.toLowerCase().includes(q) || ev.category.toLowerCase().includes(q));
+      box.classList.remove('hidden');
+      box.innerHTML = hits.length
+        ? hits.map(h => `<div class="day-evt-item" style="border-left-color:${h.color}; margin-bottom:4px;"><b>${h.title}</b> <span>${h.dateStr} · ${h.startTime}</span></div>`).join('')
+        : '<div style="font-size:12.5px; color:var(--text-secondary);">No matching events</div>';
+    });
+
+    // AM/PM Clock Switch
+    document.getElementById('dial-am-btn').onclick = () => {
+      state.dialPeriod = 'AM';
+      document.getElementById('dial-am-btn').classList.add('active');
+      document.getElementById('dial-pm-btn').classList.remove('active');
+      renderClockSegments();
+    };
+    document.getElementById('dial-pm-btn').onclick = () => {
+      state.dialPeriod = 'PM';
+      document.getElementById('dial-pm-btn').classList.add('active');
+      document.getElementById('dial-am-btn').classList.remove('active');
+      renderClockSegments();
+    };
+
+    // Focus Timer
+    const updateFocus = () => {
+      const m = Math.floor(state.focus.remainingSecs / 60);
+      const s = state.focus.remainingSecs % 60;
+      document.getElementById('focus-timer-display').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      const tot = state.focus.presetMins * 60;
+      document.getElementById('focus-ring-progress').setAttribute('stroke-dashoffset', 688 * (1 - (tot - state.focus.remainingSecs) / tot));
+    };
+    document.getElementById('focus-preset-btn').onclick = (e) => {
+      if (state.focus.running) return;
+      const list = [25, 45, 60];
+      const nxt = list[(list.indexOf(state.focus.presetMins) + 1) % list.length];
+      state.focus.presetMins = nxt;
+      state.focus.remainingSecs = nxt * 60;
+      e.target.textContent = nxt + 'm';
+      updateFocus();
+    };
+    document.getElementById('focus-start-btn').onclick = (e) => {
+      if (state.focus.running) {
+        clearInterval(state.focus.id);
+        state.focus.running = false;
+        e.target.textContent = 'Start';
+      } else {
+        state.focus.running = true;
+        e.target.textContent = 'Pause';
+        state.focus.id = setInterval(() => {
+          if (state.focus.remainingSecs > 0) { state.focus.remainingSecs--; updateFocus(); }
+          else { clearInterval(state.focus.id); state.focus.running = false; e.target.textContent = 'Start'; showToast('Focus complete!'); }
+        }, 1000);
+      }
+    };
+    document.getElementById('focus-reset-btn').onclick = () => {
+      clearInterval(state.focus.id);
+      state.focus.running = false;
+      document.getElementById('focus-start-btn').textContent = 'Start';
+      state.focus.remainingSecs = state.focus.presetMins * 60;
+      updateFocus();
+    };
+
+    // Paper Typed Note Auto-Save & Paper Color
+    let nTimer = null;
+    document.getElementById('day-paper-note').addEventListener('input', (e) => {
+      clearTimeout(nTimer);
+      const txt = e.target.value;
+      nTimer = setTimeout(async () => {
+        const cur = getDayMeta(state.selectedDate);
+        cur.note = txt;
+        await dbPut('dayMeta', cur);
+        renderMonthView();
+      }, 260);
+    });
+    document.querySelectorAll('.paper-dot').forEach(dot => {
+      dot.onclick = async () => {
+        const col = dot.dataset.paper;
+        const cur = getDayMeta(state.selectedDate);
+        cur.paperColor = col;
+        await dbPut('dayMeta', cur);
+        document.getElementById('paper-pad').style.setProperty('--paper-bg', col);
+      };
+    });
+
+    // Calendar Grid M-Pencil Toggle
+    document.getElementById('toggle-ink-btn').onclick = (e) => {
+      state.ink.enabled = !state.ink.enabled;
+      e.currentTarget.classList.toggle('pen-on', state.ink.enabled);
+      document.getElementById('ink-bar').classList.toggle('open', state.ink.enabled);
+      document.getElementById('calendar-ink-canvas').classList.toggle('active-ink', state.ink.enabled);
+      if (state.ink.enabled && state.activeScreen !== 'month') switchScreen('month');
+      showToast(state.ink.enabled ? 'Calendar Grid Ink Enabled' : 'Calendar Tap Mode');
+    };
+    document.getElementById('ink-pen-btn').onclick = () => state.ink.tool = 'pen';
+    document.getElementById('ink-hi-btn').onclick = () => state.ink.tool = 'highlighter';
+    document.getElementById('ink-er-btn').onclick = () => state.ink.tool = 'eraser';
+    document.querySelectorAll('.ink-swatch').forEach(sw => {
+      sw.onclick = () => {
+        document.querySelectorAll('.ink-swatch').forEach(x => x.classList.remove('active'));
+        sw.classList.add('active');
+        state.ink.color = sw.dataset.col;
+        if (state.ink.tool === 'eraser') state.ink.tool = 'pen';
+      };
+    });
+    document.getElementById('ink-undo-btn').onclick = async () => {
+      const prev = state.ink.history.pop();
+      if (!prev) return;
+      state.drawings[monthKey()] = prev;
+      await dbPut('drawings', { monthKey: monthKey(), dataUrl: prev });
+      loadInkCanvas();
+    };
+    document.getElementById('ink-clear-btn').onclick = async () => {
+      delete state.drawings[monthKey()];
+      await dbDelete('drawings', monthKey());
+      loadInkCanvas();
+    };
+
+    // Samsung Bottom Quick-Add Bar
+    document.getElementById('quick-add-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const raw = document.getElementById('quick-event-input').value.trim();
+      if (!raw) return;
+      const ev = {
+        id: 'ev_' + Date.now(),
+        title: raw,
+        dateStr: state.selectedDate,
+        startTime: '12:00',
+        duration: 60,
+        style: 'solid',
+        color: '#0288d1',
+        category: 'Study',
+        countdown: false
+      };
+      state.events.push(ev);
+      await dbPut('events', ev);
+      document.getElementById('quick-event-input').value = '';
+      refreshAll();
+      showToast(`Added "${raw}"`);
+    });
+
+    // Olive-Gold '+' Circle FAB Modal
+    document.getElementById('open-full-modal-btn').onclick = () => {
+      document.getElementById('evt-date').value = state.selectedDate;
+      document.getElementById('event-modal').classList.add('open');
+    };
+    document.getElementById('close-modal-btn').onclick = () => document.getElementById('event-modal').classList.remove('open');
+    document.getElementById('save-modal-btn').onclick = async () => {
+      const title = document.getElementById('evt-title').value.trim();
+      const dateStr = document.getElementById('evt-date').value;
+      const startTime = document.getElementById('evt-time').value;
+      const duration = parseDuration(document.getElementById('evt-duration').value);
+      const style = document.getElementById('evt-style').value;
+      const color = document.getElementById('evt-color').value;
+      const category = document.getElementById('evt-category').value;
+      const countdown = document.getElementById('evt-countdown').checked;
+      if (!title || !dateStr) return showToast('Enter an event title');
+
+      const ev = { id: 'ev_' + Date.now(), title, dateStr, startTime, duration, style, color, category, countdown };
+      state.events.push(ev);
+      await dbPut('events', ev);
+      state.selectedDate = dateStr;
+      document.getElementById('evt-title').value = '';
+      document.getElementById('event-modal').classList.remove('open');
+      refreshAll();
+      showToast('Event saved');
+    };
+
+    // Theme Studio
+    document.querySelectorAll('.preset-btn').forEach(b => {
+      b.onclick = () => { if (PRESETS[b.dataset.preset]) applyTheme(PRESETS[b.dataset.preset]); };
+    });
+    ['pick-accent','pick-bg','pick-dial','pick-num','pick-h','pick-m','pick-s'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        applyTheme({
+          accent: document.getElementById('pick-accent').value,
+          bg: document.getElementById('pick-bg').value,
+          dial: document.getElementById('pick-dial').value,
+          num: document.getElementById('pick-num').value,
+          h: document.getElementById('pick-h').value,
+          m: document.getElementById('pick-m').value,
+          s: document.getElementById('pick-s').value
+        });
+      });
+    });
+    document.getElementById('upload-wallpaper').onchange = (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = () => applyTheme({ wallpaper: r.result }); r.readAsDataURL(f);
+    };
+    document.getElementById('upload-dial-art').onchange = (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = () => applyTheme({ dialArt: r.result }); r.readAsDataURL(f);
+    };
+    document.getElementById('clear-wallpaper-btn').onclick = () => applyTheme({ wallpaper: null });
+    document.getElementById('clear-dial-art-btn').onclick = () => applyTheme({ dialArt: null });
+
+    // Storage Backup
+    const dl = (name, data, mime) => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([data], { type: mime }));
+      a.download = name; a.click();
+    };
+    document.getElementById('export-json-btn').onclick = () =>
+      dl(`WiseCalendar-Backup-${state.todayStr}.json`, JSON.stringify({ events: state.events, dayMeta: state.dayMeta, drawings: state.drawings }, null, 2), 'application/json');
+    document.getElementById('export-ics-btn').onclick = () => {
+      const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0'];
+      state.events.forEach(e => lines.push('BEGIN:VEVENT', `DTSTART:${e.dateStr.replace(/-/g,'')}T${e.startTime.replace(':','')}00`, `SUMMARY:${e.title}`, 'END:VEVENT'));
+      lines.push('END:VCALENDAR');
+      dl(`WiseCalendar-${state.todayStr}.ics`, lines.join('\r\n'), 'text/calendar');
+    };
+    document.getElementById('import-json-input').onchange = (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = async () => {
+        try {
+          const d = JSON.parse(r.result);
+          if (d.events) { for (const x of d.events) await dbPut('events', x); state.events = await dbGetAll('events'); }
+          if (d.dayMeta) { for (const k of Object.keys(d.dayMeta)) await dbPut('dayMeta', d.dayMeta[k]); const m = await dbGetAll('dayMeta'); state.dayMeta = Object.fromEntries(m.map(x => [x.dateStr, x])); }
+          if (d.drawings) { for (const k of Object.keys(d.drawings)) await dbPut('drawings', { monthKey: k, dataUrl: d.drawings[k] }); const dr = await dbGetAll('drawings'); state.drawings = Object.fromEntries(dr.map(x => [x.monthKey, x.dataUrl])); }
+          refreshAll(); showToast('Backup restored');
+        } catch { showToast('Invalid backup file'); }
+      };
+      r.readAsText(f);
+    };
+
+    window.addEventListener('resize', () => {
+      syncPaperCanvasSize();
+      if (state.activeScreen === 'month') loadInkCanvas();
+    });
+  }
+
+  // === INIT ===
+  async function init() {
+    await openVault();
+    state.events = await dbGetAll('events');
+    const m = await dbGetAll('dayMeta');
+    state.dayMeta = Object.fromEntries(m.map(x => [x.dateStr, x]));
+    const dr = await dbGetAll('drawings');
+    state.drawings = Object.fromEntries(dr.map(x => [x.monthKey, x.dataUrl]));
+    const st = await dbGetAll('settings');
+    const th = st.find(x => x.key === 'theme');
+    if (th && th.value) state.theme = th.value;
+
+    buildClockMarks();
+    applyTheme(state.theme);
+    initPaperPointerEngine();
+    bindSamsungPenToolbar();
+    initInkPointerEvents();
+    bindEvents();
+    refreshAll();
+    tickClock();
+    setInterval(tickClock, 500);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
