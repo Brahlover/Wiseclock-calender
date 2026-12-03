@@ -8,10 +8,34 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Organize project files
+        run: |
+          mkdir -p app/src/main/assets/www
+          mkdir -p app/src/main/java/com/wisecalendar/tablet
+          mkdir -p app/src/main/res/values
+          mkdir -p app/src/main/res/drawable
+          mkdir -p app/src/main/res/mipmap-anydpi-v26
+          cp AndroidManifest.xml app/src/main/AndroidManifest.xml
+          cp MainActivity.java app/src/main/java/com/wisecalendar/tablet/MainActivity.java
+          cp index.html app/src/main/assets/www/index.html
+          cp strings.xml app/src/main/res/values/strings.xml
+          cp styles.xml app/src/main/res/values/styles.xml
+          cp ic_launcher.xml app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          cp ic_launcher_background.xml app/src/main/res/drawable/ic_launcher_background.xml
+          cp ic_launcher_foreground.xml app/src/main/res/drawable/ic_launcher_foreground.xml
+          printf '%s\n' 'pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }' 'dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }' 'rootProject.name = "WiseCalendar"' "include ':app'" > settings.gradle
+          printf '%s\n' "plugins { id 'com.android.application' version '8.5.2' apply false }" > build.gradle
+          printf '%s\n' 'org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8' 'android.useAndroidX=true' > gradle.properties
+          printf '%s\n' "plugins { id 'com.android.application' }" 'android {' "    namespace 'com.wisecalendar.tablet'" '    compileSdk 34' '    defaultConfig { applicationId "com.wisecalendar.tablet"; minSdk 26; targetSdk 33; versionCode 1; versionName "1.0.0" }' '    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }' '}' > app/build.gradle
       - uses: actions/setup-java@v4
-        with: { java-version: '17', distribution: 'temurin' }
+        with:
+          java-version: '17'
+          distribution: 'temurin'
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: '8.7' }
+        with:
+          gradle-version: '8.7'
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
-        with: { name: WiseCalendar-MatePad-11.5-APK, path: app/build/outputs/apk/debug/app-debug.apk }
+        with:
+          name: WiseCalendar-MatePad-11.5-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
